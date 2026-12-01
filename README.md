@@ -290,3 +290,4 @@ that matches local law; the system does not delete them automatically.
 - Browser-level (JS) behaviour was not exercised by an automated browser; it was checked via
   server-rendered page tests and HTTP smoke tests only.
 - IP verification limits described in §7 apply.
+# sEp
