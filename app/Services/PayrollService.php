@@ -70,7 +70,7 @@ class PayrollService
             ->with(['department', 'designation', 'office'])
             ->employedBetween($period->start_date, $period->end_date)
             ->where(fn (Builder $q) => $q->whereIn('status', [EmploymentStatus::Active, EmploymentStatus::OnLeave, EmploymentStatus::Suspended])
-                ->orWhereBetween('exit_date', [$period->start_date->toDateString(), $period->end_date->toDateString()]))
+                ->orWhereDateBetween('exit_date', [$period->start_date->toDateString(), $period->end_date->toDateString()]))
             ->when($departmentIds !== [], fn (Builder $q) => $q->whereIn('department_id', $departmentIds))
             ->orderBy('employee_code')
             ->get();

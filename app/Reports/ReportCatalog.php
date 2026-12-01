@@ -4,6 +4,8 @@ namespace App\Reports;
 
 use App\Enums\ApplicationStatus;
 use App\Enums\AttendanceStatus;
+use App\Enums\EmploymentStatus;
+use App\Enums\LeaveRequestStatus;
 use App\Enums\PaymentStatus;
 use App\Models\Application;
 use App\Models\Attendance;
@@ -54,7 +56,7 @@ class ReportCatalog
                 [__('Employee ID'), __('Name'), __('Department'), __('Present'), __('Late'), __('Half day'), __('Absent'), __('Leave'), __('Holidays'), __('Incomplete'), __('Worked')],
                 function (array $f, User $user): iterable {
                     [$start, $end] = $this->monthRange($f);
-                    $employees = $this->employees($user, $f)->with(['department', 'attendances' => fn ($q) => $q->whereBetween('work_date', [$start, $end])])->orderBy('full_name')->get();
+                    $employees = $this->employees($user, $f)->with(['department', 'attendances' => fn ($q) => $q->whereDateBetween('work_date', [$start, $end])])->orderBy('full_name')->get();
 
                     foreach ($employees as $e) {
                         $c = $e->attendances->countBy(fn ($a) => $a->status->value);
@@ -114,7 +116,7 @@ class ReportCatalog
                 [__('Work date'), __('Employee ID'), __('Name'), __('Type'), __('Status'), __('Reference'), __('Decided by'), __('Reason')],
                 fn (array $f, User $user) => AttendanceCorrection::query()->with(['employee', 'application', 'decider'])
                     ->whereHas('employee', fn ($q) => $this->scopeEmployees($q, $user, $f))
-                    ->whereBetween('work_date', $this->dateRange($f))->orderBy('work_date')->get()->map(fn ($c) => [
+                    ->whereDateBetween('work_date', $this->dateRange($f))->orderBy('work_date')->get()->map(fn ($c) => [
                         format_date($c->work_date), $c->employee->employee_code, $c->employee->full_name, $c->type->label(), $c->status->label(), $c->application?->tracking_number ?? __('Manual'), $c->decider?->name, $c->reason,
                     ])),
 
@@ -165,7 +167,7 @@ class ReportCatalog
                 function (array $f, User $user): iterable {
                     [$from, $to] = $this->dateRange($f);
                     $employees = $this->employees($user, $f, false)->with('department')
-                        ->where(fn ($q) => $q->whereBetween('joining_date', [$from, $to])->orWhereBetween('exit_date', [$from, $to]))->get();
+                        ->where(fn ($q) => $q->whereDateBetween('joining_date', [$from, $to])->orWhereDateBetween('exit_date', [$from, $to]))->get();
 
                     foreach ($employees as $e) {
                         if ($e->joining_date->toDateString() >= $from && $e->joining_date->toDateString() <= $to) {
@@ -204,7 +206,7 @@ class ReportCatalog
                 [__('Date'), __('Employee ID'), __('Name'), __('Period'), __('Amount'), __('Method'), __('Reference'), __('Recorded by')],
                 fn (array $f, User $user) => SalaryPayment::query()->with(['payroll.employee', 'payroll.period', 'recorder'])
                     ->whereHas('payroll.employee', fn ($q) => $this->scopeEmployees($q, $user, $f))
-                    ->whereBetween('paid_on', $this->dateRange($f))->orderBy('paid_on')->get()->map(fn ($p) => [
+                    ->whereDateBetween('paid_on', $this->dateRange($f))->orderBy('paid_on')->get()->map(fn ($p) => [
                         format_date($p->paid_on), $p->payroll->employee->employee_code, $p->payroll->employee->full_name, $p->payroll->period->label(), Money::toDecimal($p->amount), $p->method->label(), $p->transaction_reference, $p->recorder?->name,
                     ])),
             new ReportDefinition('unpaid-salary', __('Unpaid salary report'), 'payroll', 'reports.payroll', __('Approved payroll with an outstanding balance.'),
@@ -266,7 +268,7 @@ class ReportCatalog
     {
         return Attendance::query()
             ->whereHas('employee', fn ($q) => $this->scopeEmployees($q, $user, $f))
-            ->whereBetween('work_date', $this->dateRange($f));
+            ->whereDateBetween('work_date', $this->dateRange($f));
     }
 
     /**
@@ -327,8 +329,8 @@ class ReportCatalog
     {
         return [
             'status' => AttendanceStatus::options(),
-            'status_employee' => \App\Enums\EmploymentStatus::options(),
-            'status_leave' => \App\Enums\LeaveRequestStatus::options(),
+            'status_employee' => EmploymentStatus::options(),
+            'status_leave' => LeaveRequestStatus::options(),
             'status_application' => ApplicationStatus::options(),
         ];
     }

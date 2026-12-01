@@ -19,8 +19,8 @@ class PayslipController extends Controller
 
         $payslips = Payroll::query()
             ->with('period')
-            ->where('employee_id', $employee->id)
-            ->whereNotNull('published_at')
+            ->where('payrolls.employee_id', $employee->id)
+            ->whereNotNull('payrolls.published_at')
             ->when($request->filled('year'), fn ($q) => $q->whereHas('period', fn ($p) => $p->where('year', $request->integer('year'))))
             ->when($request->filled('month'), fn ($q) => $q->whereHas('period', fn ($p) => $p->where('month', $request->integer('month'))))
             ->join('payroll_periods', 'payroll_periods.id', '=', 'payrolls.payroll_period_id')

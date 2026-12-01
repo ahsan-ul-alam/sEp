@@ -58,7 +58,7 @@ class DashboardController extends Controller
 
         $trendStart = $today->subDays(13);
         $trendRaw = Attendance::query()->whereHas('employee', $scope)
-            ->whereBetween('work_date', [$trendStart->toDateString(), $day])
+            ->whereDateBetween('work_date', [$trendStart->toDateString(), $day])
             ->whereIn('status', [AttendanceStatus::Present, AttendanceStatus::Late, AttendanceStatus::HalfDay, AttendanceStatus::Incomplete])
             ->selectRaw('work_date, COUNT(*) as total')->groupBy('work_date')->pluck('total', 'work_date')
             ->mapWithKeys(fn ($total, $date) => [substr((string) $date, 0, 10) => (int) $total]);
@@ -69,7 +69,7 @@ class DashboardController extends Controller
         }
 
         $monthCounts = Attendance::query()->whereHas('employee', $scope)
-            ->whereBetween('work_date', [$today->startOfMonth()->toDateString(), $day])
+            ->whereDateBetween('work_date', [$today->startOfMonth()->toDateString(), $day])
             ->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
         $monthOverview = collect(AttendanceStatus::cases())
             ->mapWithKeys(fn (AttendanceStatus $s) => [$s->label() => (int) ($monthCounts[$s->value] ?? 0)])

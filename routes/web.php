@@ -72,6 +72,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('notices/{notice}/attachment', [NoticeFeedController::class, 'attachment'])->name('notices.feed.attachment');
 
     Route::get('employees/{employee}/photo', [EmployeeController::class, 'photo'])->name('employees.photo');
+    // Authorized by EmployeePolicy::viewDocuments (owner or permitted, department-scoped staff).
+    Route::get('employees/{employee}/documents/{document}', [EmployeeDocumentController::class, 'download'])->name('employees.documents.download');
 
     /*
     | Employee self-service. Available outside the office network; only attendance actions are network-restricted.
@@ -121,7 +123,6 @@ Route::middleware('auth')->group(function (): void {
             Route::post('employees/{employee}/change', [EmployeeController::class, 'recordChange'])->middleware('can:employees.update')->name('employees.change');
             Route::post('employees/{employee}/account', [EmployeeController::class, 'account'])->middleware('can:users.manage')->name('employees.account');
             Route::post('employees/{employee}/documents', [EmployeeDocumentController::class, 'store'])->middleware('can:employees.documents')->name('employees.documents.store');
-            Route::get('employees/{employee}/documents/{document}', [EmployeeDocumentController::class, 'download'])->name('employees.documents.download');
             Route::delete('employees/{employee}/documents/{document}', [EmployeeDocumentController::class, 'destroy'])->middleware('can:employees.documents')->name('employees.documents.destroy');
             Route::post('employees/{employee}/salary', [EmployeeSalaryController::class, 'store'])->middleware('can:salary.manage')->name('employees.salary.store');
             Route::post('employees/{employee}/shift', [ShiftController::class, 'assignEmployee'])->middleware('can:shifts.manage')->name('employees.shift.store');

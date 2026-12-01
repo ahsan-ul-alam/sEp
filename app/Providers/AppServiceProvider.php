@@ -9,6 +9,7 @@ use App\Services\WorkCalendarService;
 use App\Support\Permissions;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
@@ -34,6 +35,19 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        /*
+         * Inclusive date-range filter that is correct on every driver. SQLite stores `date`
+         * casts as "Y-m-d 00:00:00", so a plain whereBetween would drop the last day.
+         */
+        QueryBuilder::macro('whereDateBetween', function (string $column, array $range): QueryBuilder {
+            /** @var QueryBuilder $this */
+            return $this->whereDate($column, '>=', $range[0])->whereDate($column, '<=', $range[1]);
+        });
+        QueryBuilder::macro('orWhereDateBetween', function (string $column, array $range): QueryBuilder {
+            /** @var QueryBuilder $this */
+            return $this->orWhere(fn (QueryBuilder $q) => $q->whereDate($column, '>=', $range[0])->whereDate($column, '<=', $range[1]));
+        });
+
         Model::preventLazyLoading(! $this->app->isProduction());
         Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());
 

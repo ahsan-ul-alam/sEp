@@ -4,11 +4,16 @@ use App\Enums\AttendanceMethod;
 use App\Enums\AttendanceStatus;
 use App\Models\Attendance;
 use App\Models\AttendanceAttempt;
+use App\Models\AttendanceCorrection;
 use App\Models\AttendanceException;
+use App\Models\AuditLog;
 use App\Models\Employee;
+use App\Models\Office;
 use App\Models\Shift;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 
 beforeEach(function () {
@@ -17,7 +22,7 @@ beforeEach(function () {
     travelToLocal('2026-12-07 09:05:00'); // Monday, a working day for the seeded default shift.
 });
 
-function signIn(Employee $employee, ?string $ip = OFFICE_IP, array $headers = []): \Illuminate\Testing\TestResponse
+function signIn(Employee $employee, ?string $ip = OFFICE_IP, array $headers = []): TestResponse
 {
     return test()->actingAs($employee->user->fresh())
         ->withServerVariables(['REMOTE_ADDR' => $ip])
@@ -25,7 +30,7 @@ function signIn(Employee $employee, ?string $ip = OFFICE_IP, array $headers = []
         ->postJson(route('my.attendance.sign-in'));
 }
 
-function signOut(Employee $employee, ?string $ip = OFFICE_IP): \Illuminate\Testing\TestResponse
+function signOut(Employee $employee, ?string $ip = OFFICE_IP): TestResponse
 {
     return test()->actingAs($employee->user->fresh())
         ->withServerVariables(['REMOTE_ADDR' => $ip])
@@ -115,7 +120,7 @@ test('the forwarded client IP is used only when the proxy is explicitly trusted'
 
 test('an invalid IP range is rejected when saving an office network', function () {
     $admin = userWithRoles('super-admin');
-    $office = \App\Models\Office::factory()->create();
+    $office = Office::factory()->create();
 
     $this->actingAs($admin)->postJson(route('offices.networks.store', $office), ['name' => 'Bad', 'cidr' => '10.0.0.0/4'])
         ->assertUnprocessable()->assertJsonValidationErrors('cidr');
@@ -129,7 +134,7 @@ test('an invalid IP range is rejected when saving an office network', function (
 
 test('use current public IP reports the server-detected address', function () {
     $admin = userWithRoles('super-admin');
-    $office = \App\Models\Office::factory()->create();
+    $office = Office::factory()->create();
 
     $this->actingAs($admin)->withServerVariables(['REMOTE_ADDR' => '203.0.113.5'])
         ->getJson(route('offices.networks.current-ip', $office))
@@ -232,7 +237,7 @@ test('overnight shifts keep the attendance on the shift start date', function ()
     expect($attendance->work_date->toDateString())->toBe('2026-12-07')
         ->and($attendance->worked_minutes)->toBe(485)
         ->and($attendance->is_late)->toBeFalse()
-        ->and($attendance->scheduled_end_at->equalTo(\Carbon\CarbonImmutable::parse('2026-12-08 06:00', 'Asia/Dhaka')))->toBeTrue();
+        ->and($attendance->scheduled_end_at->equalTo(CarbonImmutable::parse('2026-12-08 06:00', 'Asia/Dhaka')))->toBeTrue();
 });
 
 test('a late sign in after midnight belongs to the previous night shift', function () {
@@ -312,20 +317,20 @@ test('an approved attendance correction updates the record and preserves the ori
         'work_date' => '2026-12-07', 'type' => 'forgot_sign_out', 'sign_out_time' => '18:05', 'reason' => 'Forgot to sign out',
     ])->assertOk();
 
-    $correction = \App\Models\AttendanceCorrection::query()->sole();
+    $correction = AttendanceCorrection::query()->sole();
     $hr = userWithRoles('hr-manager');
 
     $this->actingAs($hr)->postJson(route('applications.approve', $correction->application))->assertOk();
 
     $attendance = Attendance::query()->sole();
     $correction->refresh();
-    expect($attendance->sign_out_at->equalTo(\Carbon\CarbonImmutable::parse('2026-12-07 18:05', 'Asia/Dhaka')))->toBeTrue()
+    expect($attendance->sign_out_at->equalTo(CarbonImmutable::parse('2026-12-07 18:05', 'Asia/Dhaka')))->toBeTrue()
         ->and($attendance->is_corrected)->toBeTrue()
         ->and($attendance->worked_minutes)->toBe(540)
         ->and($correction->status->value)->toBe('approved')
         ->and($correction->original_values['sign_out_at'])->toBeNull()
         ->and($correction->original_values['sign_in_at'])->not->toBeNull()
-        ->and(\App\Models\AuditLog::query()->where('action', 'attendance.corrected')->exists())->toBeTrue();
+        ->and(AuditLog::query()->where('action', 'attendance.corrected')->exists())->toBeTrue();
 });
 
 test('a rejected correction leaves attendance untouched', function () {
@@ -335,7 +340,7 @@ test('a rejected correction leaves attendance untouched', function () {
     $this->actingAs($employee->user)->postJson(route('my.attendance.corrections.store'), [
         'work_date' => '2026-12-07', 'type' => 'forgot_sign_out', 'sign_out_time' => '18:05', 'reason' => 'Forgot',
     ])->assertOk();
-    $correction = \App\Models\AttendanceCorrection::query()->sole();
+    $correction = AttendanceCorrection::query()->sole();
 
     $this->actingAs(userWithRoles('hr-manager'))->postJson(route('applications.reject', $correction->application), ['remarks' => 'No evidence'])->assertOk();
 

@@ -9,6 +9,7 @@ use App\Enums\LeaveRequestStatus;
 use App\Models\Attendance;
 use App\Models\Employee;
 use App\Models\EmployeeSalaryComponent;
+use App\Models\EmployeeSalaryStructure;
 use App\Models\LeaveRequest;
 use App\Models\PayrollItem;
 use App\Models\PayrollPeriod;
@@ -53,7 +54,7 @@ class SalaryCalculationService
 
     /**
      * @param  array<string, mixed>  $rules
-     * @return array{structure: \App\Models\EmployeeSalaryStructure|null, summary: array<string, mixed>, items: array<int, array<string, mixed>>, warnings: array<int, string>}
+     * @return array{structure: EmployeeSalaryStructure|null, summary: array<string, mixed>, items: array<int, array<string, mixed>>, warnings: array<int, string>}
      */
     public function calculate(Employee $employee, PayrollPeriod $period, array $rules): array
     {
@@ -185,7 +186,7 @@ class SalaryCalculationService
         $today = $this->settings->today()->toDateString();
         $attendances = Attendance::query()
             ->where('employee_id', $employee->id)
-            ->whereBetween('work_date', [$start->toDateString(), $end->toDateString()])
+            ->whereDateBetween('work_date', [$start->toDateString(), $end->toDateString()])
             ->get()
             ->keyBy(fn (Attendance $a) => $a->work_date->toDateString());
 

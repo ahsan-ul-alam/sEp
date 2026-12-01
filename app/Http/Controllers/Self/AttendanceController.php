@@ -36,7 +36,7 @@ class AttendanceController extends Controller
 
         $records = Attendance::query()
             ->where('employee_id', $employee->id)
-            ->whereBetween('work_date', [$start->toDateString(), $end->toDateString()])
+            ->whereDateBetween('work_date', [$start->toDateString(), $end->toDateString()])
             ->orderByDesc('work_date')
             ->get();
 

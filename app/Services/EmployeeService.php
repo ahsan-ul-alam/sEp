@@ -147,6 +147,10 @@ class EmployeeService
                 ]);
             }
 
+            if ($employee->user && ($employee->wasChanged('email') || $employee->wasChanged('full_name'))) {
+                $employee->user->forceFill(['email' => $employee->email, 'name' => $employee->full_name])->save();
+            }
+
             if ($statusChanged) {
                 $this->syncAccountWithStatus($employee, $actor);
             }

@@ -231,25 +231,25 @@
                                     <table class="table">
                                         <thead><tr><th>{{ __('Include') }}</th><th>{{ __('Component') }}</th><th>{{ __('Calculation') }}</th><th>{{ __('Amount / %') }}</th><th>{{ __('One-time month') }}</th></tr></thead>
                                         <tbody>
-                                            @foreach ($components as $i => $component)
-                                                @php $existing = $latest?->components->firstWhere('salary_component_id', $component->id); @endphp
+                                            @foreach ($components as $i => $salaryComponent)
+                                                @php $existing = $latest?->components->firstWhere('salary_component_id', $salaryComponent->id); @endphp
                                                 <tr>
                                                     <td>
-                                                        <input type="hidden" name="components[{{ $i }}][salary_component_id]" value="{{ $component->id }}">
-                                                        <input type="checkbox" name="components[{{ $i }}][enabled]" value="1" @checked($existing) class="size-4 rounded border-slate-300 text-brand-600" aria-label="{{ __('Include :c', ['c' => $component->name]) }}">
+                                                        <input type="hidden" name="components[{{ $i }}][salary_component_id]" value="{{ $salaryComponent->id }}">
+                                                        <input type="checkbox" name="components[{{ $i }}][enabled]" value="1" @checked($existing) class="size-4 rounded border-slate-300 text-brand-600" aria-label="{{ __('Include :c', ['c' => $salaryComponent->name]) }}">
                                                     </td>
-                                                    <td>{{ $component->name }} <x-badge :color="$component->type->value === 'earning' ? 'green' : 'red'">{{ $component->type->label() }}</x-badge></td>
+                                                    <td>{{ $salaryComponent->name }} <x-badge :color="$salaryComponent->type->value === 'earning' ? 'green' : 'red'">{{ $salaryComponent->type->label() }}</x-badge></td>
                                                     <td>
                                                         <select name="components[{{ $i }}][calculation_type]" class="input py-1" aria-label="{{ __('Calculation') }}">
                                                             @foreach (\App\Enums\CalculationType::options() as $v => $l)
-                                                                <option value="{{ $v }}" @selected(($existing?->calculation_type ?? $component->calculation_type)->value === $v)>{{ $l }}</option>
+                                                                <option value="{{ $v }}" @selected(($existing?->calculation_type ?? $salaryComponent->calculation_type)->value === $v)>{{ $l }}</option>
                                                             @endforeach
                                                         </select>
                                                     </td>
                                                     <td><input type="number" step="0.01" min="0" name="components[{{ $i }}][value]" class="input py-1" aria-label="{{ __('Value') }}"
                                                         value="{{ $existing ? ($existing->calculation_type->value === 'fixed' ? \App\Support\Money::toDecimal($existing->amount) : \App\Support\Money::bpsToPercent($existing->percentage_bps)) : '' }}"></td>
                                                     <td>
-                                                        @unless ($component->is_recurring)
+                                                        @unless ($salaryComponent->is_recurring)
                                                             <input type="month" name="components[{{ $i }}][applies_to_period]" class="input py-1" aria-label="{{ __('Month') }}">
                                                         @else
                                                             <span class="text-xs muted">{{ __('Recurring') }}</span>

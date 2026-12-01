@@ -32,7 +32,7 @@ class EmployeeController extends Controller
 {
     public function __construct(private EmployeeService $employees) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|string
     {
         $user = $request->user();
 
@@ -195,7 +195,7 @@ class EmployeeController extends Controller
     public function photo(Request $request, Employee $employee): StreamedResponse
     {
         $user = $request->user();
-        $allowed = $user->isEmployee($employee) || $user->can('view', $employee) || $user->hasPermission('dashboard.admin');
+        $allowed = $user->can('view', $employee);
 
         abort_unless($allowed && $employee->photo_path && Storage::disk('local')->exists($employee->photo_path), 404);
 

@@ -45,7 +45,7 @@ class PayrollController extends Controller
         return $this->respond($request, __('Payroll period created.'), route('payroll.show', $period));
     }
 
-    public function show(Request $request, PayrollPeriod $period): View
+    public function show(Request $request, PayrollPeriod $period): View|string
     {
         $user = $request->user();
 

@@ -21,7 +21,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LeaveController extends Controller
 {
-    public function requests(Request $request): View
+    public function requests(Request $request): View|string
     {
         $user = $request->user();
         abort_unless($user->can('leave.manage') || $user->can('leave.approve'), 403);
@@ -63,7 +63,7 @@ class LeaveController extends Controller
         return Storage::disk('local')->download($leaveRequest->attachment_path, $leaveRequest->attachment_name);
     }
 
-    public function balances(Request $request, SettingsService $settings): View
+    public function balances(Request $request, SettingsService $settings): View|string
     {
         $user = $request->user();
         $year = (int) $request->integer('year', $settings->today()->year);

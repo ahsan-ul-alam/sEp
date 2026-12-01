@@ -22,7 +22,7 @@ class ApplicationController extends Controller
 {
     public function __construct(private ApplicationWorkflowService $workflow) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|string
     {
         $employee = $request->user()->employee;
         abort_if($employee === null, 403, __('Your account is not linked to an employee profile.'));

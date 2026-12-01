@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Attendance;
 use App\Models\Employee;
 use App\Services\NotificationService;
 use App\Services\SettingsService;

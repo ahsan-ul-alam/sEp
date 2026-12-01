@@ -37,7 +37,7 @@ class DashboardController extends Controller
 
         $monthly = Attendance::query()
             ->where('employee_id', $employee->id)
-            ->whereBetween('work_date', [$monthStart->toDateString(), $today->toDateString()])
+            ->whereDateBetween('work_date', [$monthStart->toDateString(), $today->toDateString()])
             ->get();
 
         $balances = LeaveType::query()->where('is_active', true)->orderBy('name')->get()

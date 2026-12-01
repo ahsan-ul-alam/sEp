@@ -41,6 +41,7 @@ return new class extends Migration
             $table->decimal('adjusted', 6, 1)->default(0);
             $table->decimal('used', 6, 1)->default(0);
             $table->decimal('expired', 6, 1)->default(0);
+            $table->decimal('carried_out', 6, 1)->default(0);
             $table->timestamps();
 
             $table->unique(['employee_id', 'leave_type_id', 'year']);

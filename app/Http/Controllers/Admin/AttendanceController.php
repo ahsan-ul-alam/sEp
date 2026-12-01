@@ -25,7 +25,7 @@ use Illuminate\View\View;
 
 class AttendanceController extends Controller
 {
-    public function index(Request $request, SettingsService $settings): View
+    public function index(Request $request, SettingsService $settings): View|string
     {
         $user = $request->user();
         $date = $request->date('date') ? CarbonImmutable::parse($request->date('date')->toDateString()) : $settings->today();
@@ -80,7 +80,7 @@ class AttendanceController extends Controller
             'employee' => $employee->load(['department', 'office']),
             'month' => $start,
             'records' => Attendance::query()->with('signInNetwork')->where('employee_id', $employee->id)
-                ->whereBetween('work_date', [$start->toDateString(), $start->endOfMonth()->toDateString()])
+                ->whereDateBetween('work_date', [$start->toDateString(), $start->endOfMonth()->toDateString()])
                 ->orderByDesc('work_date')->get(),
             'corrections' => AttendanceCorrection::query()->with(['application', 'decider'])->where('employee_id', $employee->id)->latest()->limit(15)->get(),
             'correctionTypes' => CorrectionType::options(),

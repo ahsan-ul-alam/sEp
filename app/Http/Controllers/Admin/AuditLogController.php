@@ -13,7 +13,7 @@ use Illuminate\View\View;
  */
 class AuditLogController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|string
     {
         $logs = AuditLog::query()
             ->with('user')

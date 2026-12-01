@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\ApplicationStatus;
-use App\Enums\ApprovalStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Application;
 use App\Models\ApplicationAttachment;
@@ -21,13 +20,13 @@ class ApplicationController extends Controller
 {
     public function __construct(private ApplicationWorkflowService $workflow) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|string
     {
         $user = $request->user();
         abort_unless($user->can('applications.view_all') || $user->can('applications.review') || $user->can('leave.approve') || $user->can('attendance.approve') || $user->can('applications.approve'), 403);
 
         $query = Application::query()
-            ->with(['type', 'employee.department', 'approvals'])
+            ->with(['type', 'employee.department', 'approvals.role'])
             ->visibleToReviewer($user)
             ->whereHas('employee', fn ($q) => $q->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', '!=', $user->id)))
             ->when($request->filled('search'), fn ($q) => $q->where(fn ($s) => $s
@@ -136,21 +135,5 @@ class ApplicationController extends Controller
         abort_unless($attachment->application_id === $application->id && Storage::disk('local')->exists($attachment->path), 404);
 
         return Storage::disk('local')->download($attachment->path, $attachment->original_name);
-    }
-
-    /**
-     * Number of applications awaiting the user's action (used by dashboards).
-     */
-    public static function pendingFor(\App\Models\User $user): int
-    {
-        return Application::query()
-            ->with(['type', 'employee', 'approvals'])
-            ->visibleToReviewer($user)
-            ->whereIn('status', ApplicationStatus::open())
-            ->whereHas('approvals', fn ($q) => $q->where('status', ApprovalStatus::Pending))
-            ->limit(200)
-            ->get()
-            ->filter(fn (Application $a) => app(ApplicationWorkflowService::class)->canAct($user, $a))
-            ->count();
     }
 }

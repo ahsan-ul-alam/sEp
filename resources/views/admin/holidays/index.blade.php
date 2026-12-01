@@ -1,6 +1,6 @@
 <x-layouts.app :title="__('Holidays')">
     @php
-        $form = fn ($holiday, $action, $method) => view('admin.holidays._form', compact('holiday', 'action', 'method', 'offices', 'types'));
+        $form = fn ($holiday, $action, $method) => view('admin.holidays._form', ['holiday' => $holiday, 'action' => $action, 'method' => $method, 'offices' => $offices, 'types' => $types]);
     @endphp
     <x-page-header :title="__('Holiday Calendar')" :subtitle="__('Holidays are excluded from working days, leave calculations and absence reconciliation.')">
         <form method="GET" class="flex items-center gap-2">

@@ -17,6 +17,7 @@ use App\Models\LeaveType;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -268,7 +269,7 @@ class LeaveService
 
             Attendance::query()
                 ->where('employee_id', $request->employee_id)
-                ->whereBetween('work_date', [$request->start_date->toDateString(), $request->end_date->toDateString()])
+                ->whereDateBetween('work_date', [$request->start_date->toDateString(), $request->end_date->toDateString()])
                 ->where('status', AttendanceStatus::OnLeave)
                 ->whereNull('sign_in_at')
                 ->delete();
@@ -324,10 +325,10 @@ class LeaveService
     /**
      * Idempotently allocate one employee's balances for a year (with carry-forward and expiry).
      *
-     * @param  \Illuminate\Support\Collection<int, LeaveType>|null  $types
+     * @param  Collection<int, LeaveType>|null  $types
      * @return array{allocated: int, carried: int, expired: int}
      */
-    public function allocateYearFor(Employee $employee, int $year, ?\Illuminate\Support\Collection $types = null): array
+    public function allocateYearFor(Employee $employee, int $year, ?Collection $types = null): array
     {
         $stats = ['allocated' => 0, 'carried' => 0, 'expired' => 0];
         $types ??= LeaveType::query()->where('is_active', true)->get();
@@ -338,36 +339,46 @@ class LeaveService
             }
 
             DB::transaction(function () use ($employee, $type, $year, &$stats): void {
-                        $balance = $this->balanceFor($employee, $type, $year);
-                        $stats['allocated'] += $balance->wasRecentlyCreated ? 1 : 0;
+                $balance = $this->balanceFor($employee, $type, $year);
+                $stats['allocated'] += $balance->wasRecentlyCreated ? 1 : 0;
 
-                        $previous = LeaveBalance::query()->where([
-                            'employee_id' => $employee->id, 'leave_type_id' => $type->id, 'year' => $year - 1,
-                        ])->lockForUpdate()->first();
+                $previous = LeaveBalance::query()->where([
+                    'employee_id' => $employee->id, 'leave_type_id' => $type->id, 'year' => $year - 1,
+                ])->lockForUpdate()->first();
 
-                        if ($previous === null || $previous->transactions()->where('type', 'expiry')->exists()) {
-                            return;
-                        }
+                if ($previous === null || $previous->transactions()->where('type', 'expiry')->exists()) {
+                    return;
+                }
 
-                        $remaining = max(0.0, $previous->available());
-                        $carry = $type->carry_forward_enabled ? min($remaining, (float) $type->max_carry_forward) : 0.0;
+                $remaining = max(0.0, $previous->available());
+                $carry = $type->carry_forward_enabled ? min($remaining, (float) $type->max_carry_forward) : 0.0;
 
-                        if ($carry > 0) {
-                            $balance->update(['carried_forward' => (float) $balance->carried_forward + $carry]);
-                            $balance->transactions()->create([
-                                'type' => 'carry_forward', 'days' => $carry,
-                                'remarks' => __('Carried forward from :year', ['year' => $year - 1]), 'created_at' => now(),
-                            ]);
-                            $stats['carried']++;
-                        }
+                if ($carry > 0) {
+                    $balance->update(['carried_forward' => (float) $balance->carried_forward + $carry]);
+                    $balance->transactions()->create([
+                        'type' => 'carry_forward', 'days' => $carry,
+                        'remarks' => __('Carried forward from :year', ['year' => $year - 1]), 'created_at' => now(),
+                    ]);
+                    $stats['carried']++;
+                }
 
-                        $expire = $remaining - $carry;
-                        $previous->update(['expired' => (float) $previous->expired + $expire]);
-                        $previous->transactions()->create([
-                            'type' => 'expiry', 'days' => -1 * $expire,
-                            'remarks' => __('Year-end expiry'), 'created_at' => now(),
-                        ]);
-                        $stats['expired'] += $expire > 0 ? 1 : 0;
+                if ($carry > 0) {
+                    $previous->transactions()->create([
+                        'type' => 'carry_forward_out', 'days' => -1 * $carry,
+                        'remarks' => __('Carried to :year', ['year' => $year]), 'created_at' => now(),
+                    ]);
+                }
+
+                $expire = $remaining - $carry;
+                $previous->update([
+                    'expired' => (float) $previous->expired + $expire,
+                    'carried_out' => (float) $previous->carried_out + $carry,
+                ]);
+                $previous->transactions()->create([
+                    'type' => 'expiry', 'days' => -1 * $expire,
+                    'remarks' => __('Year-end expiry'), 'created_at' => now(),
+                ]);
+                $stats['expired'] += $expire > 0 ? 1 : 0;
             });
         }
 

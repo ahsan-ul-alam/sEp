@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['employee_id', 'leave_type_id', 'year', 'entitled', 'carried_forward', 'adjusted', 'used', 'expired'])]
+#[Fillable(['employee_id', 'leave_type_id', 'year', 'entitled', 'carried_forward', 'adjusted', 'used', 'expired', 'carried_out'])]
 class LeaveBalance extends Model
 {
     protected function casts(): array
@@ -19,6 +19,7 @@ class LeaveBalance extends Model
             'adjusted' => 'decimal:1',
             'used' => 'decimal:1',
             'expired' => 'decimal:1',
+            'carried_out' => 'decimal:1',
         ];
     }
 
@@ -28,7 +29,7 @@ class LeaveBalance extends Model
     public function available(): float
     {
         return (float) $this->entitled + (float) $this->carried_forward + (float) $this->adjusted
-            - (float) $this->used - (float) $this->expired;
+            - (float) $this->used - (float) $this->expired - (float) $this->carried_out;
     }
 
     public function total(): float

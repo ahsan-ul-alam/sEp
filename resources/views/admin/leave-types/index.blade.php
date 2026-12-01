@@ -1,6 +1,6 @@
 <x-layouts.app :title="__('Leave Types')">
     @php
-        $form = fn ($leaveType, $action, $method) => view('admin.leave-types._form', compact('leaveType', 'action', 'method', 'employmentTypes'));
+        $form = fn ($leaveType, $action, $method) => view('admin.leave-types._form', ['leaveType' => $leaveType, 'action' => $action, 'method' => $method, 'employmentTypes' => $employmentTypes]);
     @endphp
     <x-page-header :title="__('Leave Types')" :subtitle="__('Entitlements, carry-forward, documents, notice and approval policy per leave type.')">
         <x-modal :title="__('New leave type')" :trigger="__('Add Leave Type')" trigger-class="btn btn-primary" max-width="max-w-2xl">

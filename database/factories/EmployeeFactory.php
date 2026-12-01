@@ -7,6 +7,7 @@ use App\Enums\EmploymentType;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Office;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -42,7 +43,7 @@ class EmployeeFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'user_id' => User::factory()->state(['email' => $attributes['email'], 'name' => $attributes['full_name']]),
         ])->afterCreating(function (Employee $employee): void {
-            $role = \App\Models\Role::query()->where('slug', 'employee')->first();
+            $role = Role::query()->where('slug', 'employee')->first();
 
             if ($role) {
                 $employee->user->roles()->syncWithoutDetaching([$role->id]);

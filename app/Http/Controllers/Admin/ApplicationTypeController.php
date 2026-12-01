@@ -41,7 +41,7 @@ class ApplicationTypeController extends Controller
     {
         $data = $this->validated($request);
 
-        $type = DB::transaction(function () use ($data, $request): ApplicationType {
+        $type = DB::transaction(function () use ($data): ApplicationType {
             $type = ApplicationType::query()->create($data['attributes'] + [
                 'code' => Str::slug($data['attributes']['name'], '_').'_'.Str::lower(Str::random(4)),
                 'handler' => ApplicationHandler::General,
