@@ -24,7 +24,7 @@
                                 <x-modal :title="__('Edit department')" :trigger="__('Edit')" trigger-class="btn btn-ghost btn-sm" class="inline-block text-left">
                                     @include('admin.departments._form', ['action' => route('departments.update', $department), 'method' => 'PUT'])
                                 </x-modal>
-                                @if ($department->employees_count === 0)
+                                @if ($department->employees_count === 0 || auth()->user()->isSuperAdmin())
                                     <x-ajax-form :action="route('departments.destroy', $department)" method="DELETE" :confirm="__('Delete this department?')" :danger="true" :reload="true" class="inline">
                                         <x-submit variant="ghost" class="btn-sm text-red-600">{{ __('Delete') }}</x-submit>
                                     </x-ajax-form>

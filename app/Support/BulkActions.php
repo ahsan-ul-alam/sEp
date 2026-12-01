@@ -8,6 +8,7 @@ use App\Enums\NoticeStatus;
 use App\Enums\PaymentMethod;
 use App\Models\Application;
 use App\Models\ApplicationType;
+use App\Models\Attendance;
 use App\Models\AttendanceException;
 use App\Models\Department;
 use App\Models\Designation;
@@ -20,6 +21,7 @@ use App\Models\Notice;
 use App\Models\Office;
 use App\Models\OfficeNetwork;
 use App\Models\Payroll;
+use App\Models\PayrollPeriod;
 use App\Models\Role;
 use App\Models\SalaryAdvance;
 use App\Models\SalaryComponent;
@@ -27,6 +29,7 @@ use App\Models\Shift;
 use App\Models\User;
 use App\Services\ApplicationWorkflowService;
 use App\Services\EmployeeService;
+use App\Services\ForceDeleteService;
 use App\Services\LeaveService;
 use App\Services\NoticeService;
 use App\Services\PayrollService;
@@ -377,11 +380,86 @@ class BulkActions
     }
 
     /**
+     * Resources whose "delete" action force-deletes (with dependents) when run by a Super Admin.
+     */
+    private const FORCE_DELETABLE = [
+        'employees', 'departments', 'designations', 'offices', 'office-networks', 'shifts', 'holidays', 'leave-types',
+        'leave-balances', 'leave-requests', 'salary-components', 'salary-advances', 'application-types', 'applications',
+        'attendance-exceptions', 'attendances', 'payrolls', 'payroll-periods', 'notices', 'users', 'roles',
+    ];
+
+    /**
+     * Definitions with Super Admin force-delete applied to every deletable resource.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function all(): array
+    {
+        $definitions = $this->definitions() + $this->superAdminOnlyResources();
+
+        foreach (self::FORCE_DELETABLE as $key) {
+            $guarded = $definitions[$key]['actions']['delete']['handle'] ?? null;
+            $existing = $definitions[$key]['actions']['delete'] ?? [];
+
+            $definitions[$key]['actions']['delete'] = array_merge($existing, [
+                'label' => __('Delete'),
+                'danger' => true,
+                'super_admin_only' => $guarded === null,
+                'force_confirm' => __('Permanently delete the selected records AND everything linked to them (attendance, leave, applications, payroll, payments, files…)? This cannot be undone.'),
+                'handle' => function (Model $model, array $values, User $user) use ($guarded): void {
+                    if ($user->isSuperAdmin()) {
+                        app(ForceDeleteService::class)->delete($model, $user);
+
+                        return;
+                    }
+
+                    $this->ensure($guarded !== null, __('Only a Super Admin can delete this.'));
+                    $guarded($model, $values, $user);
+                },
+            ]);
+        }
+
+        return $definitions;
+    }
+
+    /**
+     * Lists that only a Super Admin may bulk-manage (deletion is added by all()).
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function superAdminOnlyResources(): array
+    {
+        return [
+            'payroll-periods' => [
+                'permission' => 'payroll.view',
+                'query' => fn () => PayrollPeriod::query(),
+                'label' => fn (PayrollPeriod $p) => $p->label(),
+                'actions' => [],
+            ],
+            'attendances' => [
+                'permission' => 'attendance.view',
+                'query' => fn (User $u) => Attendance::query()->whereHas('employee', fn (Builder $q) => $q->accessibleBy($u)),
+                'label' => fn (Attendance $a) => format_date($a->work_date),
+                'actions' => [],
+            ],
+            'offices' => [
+                'permission' => 'offices.manage',
+                'query' => fn () => Office::query(),
+                'label' => fn (Office $o) => $o->name,
+                'actions' => [
+                    'activate' => ['label' => __('Activate'), 'handle' => fn (Office $o) => $o->update(['is_active' => true])],
+                    'deactivate' => ['label' => __('Deactivate'), 'handle' => fn (Office $o) => $o->update(['is_active' => false])],
+                ],
+            ],
+        ];
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     public function resource(string $key): ?array
     {
-        return $this->definitions()[$key] ?? null;
+        return $this->all()[$key] ?? null;
     }
 
     /**
@@ -397,12 +475,15 @@ class BulkActions
             return [];
         }
 
+        $isSuperAdmin = $user->isSuperAdmin();
+
         return collect($resource['actions'])
-            ->filter(fn (array $action) => ! isset($action['permission']) || $user->can($action['permission']))
+            ->filter(fn (array $action) => ($isSuperAdmin || empty($action['super_admin_only']))
+                && (! isset($action['permission']) || $user->can($action['permission'])))
             ->map(fn (array $action) => [
                 'label' => $action['label'],
                 'danger' => $action['danger'] ?? false,
-                'confirm' => $action['confirm'] ?? null,
+                'confirm' => ($isSuperAdmin && isset($action['force_confirm'])) ? $action['force_confirm'] : ($action['confirm'] ?? null),
                 'inputs' => collect($action['inputs'] ?? [])->map(fn (array $input) => [
                     'name' => $input['name'],
                     'label' => $input['label'],

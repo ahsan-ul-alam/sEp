@@ -15,7 +15,7 @@
                         <td>{{ $role->slug === 'super-admin' ? __('All') : $role->permissions_count }}</td>
                         <td class="text-right whitespace-nowrap">
                             <a href="{{ route('roles.edit', $role) }}" class="btn btn-ghost btn-sm">{{ __('Edit') }}</a>
-                            @if (! $role->is_system && $role->users_count === 0)
+                            @if ((! $role->is_system && $role->users_count === 0) || (auth()->user()->isSuperAdmin() && $role->slug !== 'super-admin'))
                                 <x-ajax-form :action="route('roles.destroy', $role)" method="DELETE" :confirm="__('Delete this role?')" :danger="true" :reload="true" class="inline">
                                     <x-submit variant="ghost" class="btn-sm text-red-600">{{ __('Delete') }}</x-submit>
                                 </x-ajax-form>

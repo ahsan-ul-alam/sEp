@@ -29,7 +29,7 @@
                                 <x-modal :title="__('Edit designation')" :trigger="__('Edit')" trigger-class="btn btn-ghost btn-sm" class="inline-block text-left">
                                     {{ $form($designation, route('designations.update', $designation), 'PUT') }}
                                 </x-modal>
-                                @if ($designation->employees_count === 0)
+                                @if ($designation->employees_count === 0 || auth()->user()->isSuperAdmin())
                                     <x-ajax-form :action="route('designations.destroy', $designation)" method="DELETE" :confirm="__('Delete this designation?')" :danger="true" :reload="true" class="inline">
                                         <x-submit variant="ghost" class="btn-sm text-red-600">{{ __('Delete') }}</x-submit>
                                     </x-ajax-form>

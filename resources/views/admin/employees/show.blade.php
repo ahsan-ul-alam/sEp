@@ -121,8 +121,12 @@
 
                 @can('delete', $employee)
                     <x-card :title="__('Danger zone')">
-                        <p class="mb-3 text-sm muted">{{ __('Employees with attendance, leave, application or payroll records cannot be deleted. Change their status instead.') }}</p>
-                        <x-ajax-form :action="route('employees.destroy', $employee)" method="DELETE" :confirm="__('Permanently delete this employee and their login account?')" :danger="true">
+                        @if (auth()->user()->isSuperAdmin())
+                            <p class="mb-3 text-sm muted">{{ __('As Super Admin, deleting removes this employee, their login and ALL their attendance, leave, applications, payroll, payments and documents. This cannot be undone.') }}</p>
+                        @else
+                            <p class="mb-3 text-sm muted">{{ __('Employees with attendance, leave, application or payroll records cannot be deleted. Change their status instead.') }}</p>
+                        @endif
+                        <x-ajax-form :action="route('employees.destroy', $employee)" method="DELETE" :confirm="auth()->user()->isSuperAdmin() ? __('Permanently delete this employee and EVERYTHING linked to them?') : __('Permanently delete this employee and their login account?')" :danger="true">
                             <x-submit variant="danger">{{ __('Delete employee') }}</x-submit>
                         </x-ajax-form>
                     </x-card>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Services\AuditLogService;
+use App\Services\ForceDeleteService;
 use App\Support\Permissions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -61,6 +62,12 @@ class RoleController extends Controller
 
     public function destroy(Request $request, Role $role): JsonResponse|RedirectResponse
     {
+        if ($request->user()->isSuperAdmin()) {
+            app(ForceDeleteService::class)->delete($role, $request->user());
+
+            return $this->respond($request, __('Role deleted.'), route('roles.index'));
+        }
+
         if ($role->is_system || $role->users()->exists()) {
             throw ValidationException::withMessages(['role' => __('System roles and roles assigned to users cannot be deleted.')]);
         }

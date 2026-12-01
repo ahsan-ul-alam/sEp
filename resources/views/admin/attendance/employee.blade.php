@@ -24,15 +24,18 @@
     </x-page-header>
 
     <div class="grid gap-6 lg:grid-cols-3">
-        <x-card :padding="false" class="lg:col-span-2">
+        <div class="lg:col-span-2" x-data="bulkSelect('{{ route('bulk.handle', 'attendances') }}')">
+        <x-bulk.bar resource="attendances" />
+        <x-card :padding="false">
             @if ($records->isEmpty())
                 <x-empty :title="__('No records this month')" icon="clock" />
             @else
                 <div class="table-wrap"><table class="table">
-                    <thead><tr><th>{{ __('Date') }}</th><th>{{ __('Status') }}</th><th>{{ __('In') }}</th><th>{{ __('Out') }}</th><th>{{ __('Worked') }}</th><th class="hidden md:table-cell">{{ __('Details') }}</th></tr></thead>
+                    <thead><tr><th class="w-8"><x-bulk.all /></th><th>{{ __('Date') }}</th><th>{{ __('Status') }}</th><th>{{ __('In') }}</th><th>{{ __('Out') }}</th><th>{{ __('Worked') }}</th><th class="hidden md:table-cell">{{ __('Details') }}</th></tr></thead>
                     <tbody>
                         @foreach ($records as $record)
                             <tr>
+                                <td><x-bulk.check :id="$record->id" /></td>
                                 <td class="whitespace-nowrap">{{ format_date($record->work_date) }}<span class="block text-xs muted">{{ $record->shift_snapshot['name'] ?? '' }}</span></td>
                                 <td><x-status :value="$record->status" /></td>
                                 <td class="tabular-nums">{{ format_time($record->sign_in_at) }}</td>
@@ -52,6 +55,7 @@
                 </table></div>
             @endif
         </x-card>
+        </div>
 
         <x-card :title="__('Correction history')">
             @forelse ($corrections as $correction)

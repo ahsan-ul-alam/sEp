@@ -5,13 +5,21 @@
         </x-modal>
     </x-page-header>
 
+    <div x-data="bulkSelect('{{ route('bulk.handle', 'shifts') }}')">
+    <x-bulk.bar resource="shifts" />
+    @if ($shifts->isNotEmpty())
+        <label class="mb-3 flex items-center gap-2 text-xs font-semibold muted uppercase"><x-bulk.all /> {{ __('Select all') }}</label>
+    @endif
     <div class="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         @forelse ($shifts as $shift)
             <div class="card card-body">
                 <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-start gap-3">
+                    <span class="pt-1"><x-bulk.check :id="$shift->id" :label="$shift->name" /></span>
                     <div>
                         <p class="font-semibold">{{ $shift->name }}</p>
                         <p class="text-sm tabular-nums">{{ $shift->start_time }} – {{ $shift->end_time }} @if ($shift->is_overnight)<x-badge color="purple">{{ __('Overnight') }}</x-badge>@endif</p>
+                    </div>
                     </div>
                     <div class="flex flex-col items-end gap-1">
                         @if ($shift->is_default)<x-badge color="blue">{{ __('Default') }}</x-badge>@endif
@@ -36,6 +44,7 @@
         @empty
             <div class="card md:col-span-3"><x-empty :title="__('No shifts')" icon="clock" /></div>
         @endforelse
+    </div>
     </div>
 
     <div class="grid gap-6 lg:grid-cols-3">

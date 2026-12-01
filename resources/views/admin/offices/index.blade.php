@@ -7,9 +7,20 @@
         @endcan
     </x-page-header>
 
+    <div x-data="bulkSelect('{{ route('bulk.handle', 'offices') }}')">
+    <x-bulk.bar resource="offices" />
+    @can('offices.manage')
+        @if ($offices->isNotEmpty())
+            <label class="mb-3 flex items-center gap-2 text-xs font-semibold muted uppercase"><x-bulk.all /> {{ __('Select all') }}</label>
+        @endif
+    @endcan
     <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         @forelse ($offices as $office)
-            <a href="{{ route('offices.show', $office) }}" class="card card-body block transition hover:border-brand-200 dark:hover:border-brand-500/30">
+            <div class="relative">
+            @can('offices.manage')
+                <span class="absolute right-4 bottom-4 z-[1]"><x-bulk.check :id="$office->id" :label="$office->name" /></span>
+            @endcan
+            <a href="{{ route('offices.show', $office) }}" class="card card-body block h-full transition hover:border-brand-200 dark:hover:border-brand-500/30">
                 <div class="flex items-start justify-between">
                     <div>
                         <p class="font-semibold">{{ $office->name }}</p>
@@ -25,8 +36,10 @@
                     <p class="mt-2 text-xs text-red-600">{{ __('Attendance is blocked until a network is configured.') }}</p>
                 @endif
             </a>
+            </div>
         @empty
             <div class="card md:col-span-2 xl:col-span-3"><x-empty :title="__('No offices yet')" :message="__('Create an office, then add its authorized public IP addresses.')" icon="building" /></div>
         @endforelse
+    </div>
     </div>
 </x-layouts.app>

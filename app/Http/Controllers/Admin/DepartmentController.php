@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Department;
 use App\Models\User;
 use App\Services\AuditLogService;
+use App\Services\ForceDeleteService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,6 +43,12 @@ class DepartmentController extends Controller
 
     public function destroy(Request $request, Department $department): JsonResponse|RedirectResponse
     {
+        if ($request->user()->isSuperAdmin()) {
+            app(ForceDeleteService::class)->delete($department, $request->user());
+
+            return $this->respond($request, __('Department deleted; its employees are now unassigned.'), route('departments.index'));
+        }
+
         if ($department->employees()->exists()) {
             throw ValidationException::withMessages(['department' => __('Departments with employees cannot be deleted. Deactivate it instead.')]);
         }

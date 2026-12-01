@@ -36,12 +36,12 @@ test('bulk status change updates every selected employee and records history', f
     expect(AuditLog::query()->where('action', 'bulk.employees.status')->exists())->toBeTrue();
 });
 
-test('bulk delete removes only employees without history and reports the rest', function () {
+test('for non super admins, bulk delete removes only employees without history and reports the rest', function () {
     $clean = employeeWithAccount();
     $withHistory = employeeWithAccount();
     Attendance::query()->create(['employee_id' => $withHistory->id, 'work_date' => '2026-11-02', 'status' => 'absent']);
 
-    $response = bulk('employees', [$clean->id, $withHistory->id], 'delete')->assertOk();
+    $response = bulk('employees', [$clean->id, $withHistory->id], 'delete', [], userWithRoles('hr-manager'))->assertOk();
 
     expect($response->json('done'))->toBe(1)
         ->and($response->json('skipped.0.id'))->toBe($withHistory->id)
@@ -94,11 +94,11 @@ test('a user cannot bulk-change their own employment record', function () {
         ->and($hr->employee->fresh()->status)->toBe(EmploymentStatus::Active);
 });
 
-test('bulk delete of departments skips those with employees', function () {
+test('for non super admins, bulk delete of departments skips those with employees', function () {
     $empty = Department::factory()->create();
     $used = employeeWithAccount()->department;
 
-    bulk('departments', [$empty->id, $used->id], 'delete')->assertOk()->assertJsonPath('done', 1);
+    bulk('departments', [$empty->id, $used->id], 'delete', [], userWithRoles('hr-manager'))->assertOk()->assertJsonPath('done', 1);
 
     expect(Department::query()->whereKey($empty->id)->exists())->toBeFalse()
         ->and(Department::query()->whereKey($used->id)->exists())->toBeTrue();

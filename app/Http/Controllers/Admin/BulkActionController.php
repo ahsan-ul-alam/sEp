@@ -39,6 +39,7 @@ class BulkActionController extends Controller
 
         $action = $definition['actions'][$data['action']];
         abort_if(isset($action['permission']) && ! $user->can($action['permission']), 403);
+        abort_if(! empty($action['super_admin_only']) && ! $user->isSuperAdmin(), 403);
 
         $values = $this->validateInputs($request, $action);
         $ids = array_values(array_unique(array_map('intval', $data['ids'])));

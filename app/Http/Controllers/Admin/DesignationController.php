@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Department;
 use App\Models\Designation;
+use App\Services\ForceDeleteService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,6 +39,12 @@ class DesignationController extends Controller
 
     public function destroy(Request $request, Designation $designation): JsonResponse|RedirectResponse
     {
+        if ($request->user()->isSuperAdmin()) {
+            app(ForceDeleteService::class)->delete($designation, $request->user());
+
+            return $this->respond($request, __('Designation deleted.'), route('designations.index'));
+        }
+
         if ($designation->employees()->exists()) {
             throw ValidationException::withMessages(['designation' => __('Designations assigned to employees cannot be deleted.')]);
         }

@@ -17,6 +17,7 @@ use App\Models\SalaryComponent;
 use App\Models\Shift;
 use App\Services\ApplicationWorkflowService;
 use App\Services\EmployeeService;
+use App\Services\ForceDeleteService;
 use App\Services\UserAccountService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -115,7 +116,9 @@ class EmployeeController extends Controller
     {
         Gate::authorize('delete', $employee);
 
-        $this->employees->delete($employee);
+        $request->user()->isSuperAdmin()
+            ? app(ForceDeleteService::class)->delete($employee, $request->user())
+            : $this->employees->delete($employee);
 
         return $this->respond($request, __('Employee deleted.'), route('employees.index'));
     }
