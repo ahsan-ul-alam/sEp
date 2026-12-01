@@ -1,0 +1,19 @@
+{
+    "Dashboard": "ড্যাশবোর্ড",
+    "My Attendance": "আমার হাজিরা",
+    "My Leave": "আমার ছুটি",
+    "My Applications": "আমার আবেদন",
+    "My Payslips": "আমার বেতন বিবরণী",
+    "Notices": "নোটিশ",
+    "Notifications": "বিজ্ঞপ্তি",
+    "My Profile": "আমার প্রোফাইল",
+    "Change Password": "পাসওয়ার্ড পরিবর্তন",
+    "Sign In": "সাইন ইন",
+    "Sign Out": "সাইন আউট",
+    "Today's Attendance": "আজকের হাজিরা",
+    "Authorized Office Network": "অনুমোদিত অফিস নেটওয়ার্ক",
+    "Unauthorized Network": "অননুমোদিত নেটওয়ার্ক",
+    "Unable to Verify Network": "নেটওয়ার্ক যাচাই করা যায়নি",
+    "Signed in successfully.": "সফলভাবে সাইন ইন হয়েছে।",
+    "Signed out successfully.": "সফলভাবে সাইন আউট হয়েছে।"
+}
