@@ -1,7 +1,7 @@
 {{-- Shared application detail: $application, $attachmentRoute (route name), $attachmentParams (callable) --}}
 <x-card :title="$application->subject" :subtitle="$application->type->name.' · '.$application->tracking_number">
     <x-slot:actions><x-status :value="$application->status" /></x-slot:actions>
-    <dl class="divide-y divide-slate-100 dark:divide-slate-800">
+    <dl class="divide-y divide-ink-100 dark:divide-ink-800">
         <div class="dl-row"><dt>{{ __('Employee') }}</dt><dd>{{ $application->employee->full_name }} <span class="muted">({{ $application->employee->employee_code }})</span></dd></div>
         <div class="dl-row"><dt>{{ __('Submitted') }}</dt><dd>{{ format_datetime($application->submitted_at) }}</dd></div>
         @if ($application->decided_at)
@@ -45,7 +45,7 @@
         @endforeach
     </dl>
     @if ($application->description)
-        <div class="mt-4 rounded-xl bg-slate-50 p-4 text-sm whitespace-pre-line dark:bg-slate-800/50">{{ $application->description }}</div>
+        <div class="mt-4 rounded-xl bg-ink-50 p-4 text-sm whitespace-pre-line dark:bg-ink-800/50">{{ $application->description }}</div>
     @endif
     @php $general = $application->attachments->whereNull('application_type_field_id'); @endphp
     @if ($general->isNotEmpty())

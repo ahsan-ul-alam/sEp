@@ -13,6 +13,12 @@
 
 return [
 
+    /*
+    | Product name shown in the UI shell, browser tab and login screen.
+    | The employer's own name/logo (Settings) appears on payslips and documents.
+    */
+    'brand' => env('APP_BRAND', 'Sellbees Portal'),
+
     'defaults' => [
         'company.name' => env('APP_NAME', 'Company'),
         'company.logo_path' => null,

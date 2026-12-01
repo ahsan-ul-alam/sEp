@@ -1,24 +1,27 @@
 @props(['label', 'value', 'icon' => 'chart', 'tone' => 'brand', 'href' => null, 'hint' => null])
 @php
     $tones = [
-        'brand' => 'bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-100',
-        'green' => 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300',
-        'red' => 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-300',
-        'amber' => 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300',
-        'blue' => 'bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300',
-        'purple' => 'bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-300',
+        'brand' => 'bg-brand-400/15 text-brand-700 dark:text-brand-300',
+        'green' => 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+        'red' => 'bg-red-500/12 text-red-700 dark:text-red-300',
+        'amber' => 'bg-orange-500/12 text-orange-700 dark:text-orange-300',
+        'blue' => 'bg-sky-500/12 text-sky-700 dark:text-sky-300',
+        'purple' => 'bg-violet-500/12 text-violet-700 dark:text-violet-300',
     ];
     $tag = $href ? 'a' : 'div';
 @endphp
-<{{ $tag }} @if ($href) href="{{ $href }}" @endif {{ $attributes->merge(['class' => 'card card-body flex items-center gap-4 transition'.($href ? ' hover:border-brand-200 dark:hover:border-brand-500/30' : '')]) }}>
-    <span class="grid size-11 shrink-0 place-items-center rounded-xl {{ $tones[$tone] ?? $tones['brand'] }}">
-        <x-icon :name="$icon" />
+<{{ $tag }} @if ($href) href="{{ $href }}" @endif {{ $attributes->merge(['class' => 'card group relative flex items-center gap-4 overflow-hidden p-4 transition'.($href ? ' hover:-translate-y-0.5 hover:border-brand-300/60 hover:shadow-[var(--shadow-honey)]' : '')]) }}>
+    <span class="hex grid size-12 shrink-0 place-items-center {{ $tones[$tone] ?? $tones['brand'] }}">
+        <x-icon :name="$icon" class="size-5" />
     </span>
     <div class="min-w-0">
-        <p class="truncate text-xs font-medium muted">{{ $label }}</p>
-        <p class="truncate text-xl font-semibold text-slate-900 dark:text-white">{{ $value }}</p>
+        <p class="truncate text-[12px] font-bold tracking-wide text-ink-400 uppercase dark:text-ink-300">{{ $label }}</p>
+        <p class="truncate font-display text-2xl font-extrabold tracking-tight text-ink-900 tabular-nums dark:text-white">{{ $value }}</p>
         @if ($hint)
-            <p class="truncate text-xs muted">{{ $hint }}</p>
+            <p class="truncate text-xs text-ink-400">{{ $hint }}</p>
         @endif
     </div>
+    @if ($href)
+        <x-icon name="chevron-down" class="absolute top-4 right-4 size-4 -rotate-90 text-ink-200 transition group-hover:text-brand-500 dark:text-ink-600" />
+    @endif
 </{{ $tag }}>

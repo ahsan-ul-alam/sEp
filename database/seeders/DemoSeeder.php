@@ -68,10 +68,10 @@ class DemoSeeder extends Seeder
         $password = (string) (env('DEMO_PASSWORD') ?: Str::password(12, symbols: false));
 
         app(SettingsService::class)->set([
-            'company.name' => 'Nexus Technologies Ltd.',
+            'company.name' => 'Sellbees Ltd.',
             'company.address' => "House 42, Road 11, Banani\nDhaka 1213, Bangladesh",
             'company.phone' => '+880 2 5501 0000',
-            'company.email' => 'hr@nexus.test',
+            'company.email' => 'hr@sellbees.test',
         ]);
 
         $this->admin = User::query()->firstOrCreate(['email' => 'admin@demo.test'], ['name' => 'System Administrator', 'password' => Hash::make($password)]);

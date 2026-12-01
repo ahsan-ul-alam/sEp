@@ -8,13 +8,13 @@
     @include('admin.leave._nav')
 
     <div class="card overflow-hidden">
-        <div class="grid grid-cols-7 border-b border-slate-200 text-center text-xs font-semibold muted dark:border-slate-800">
+        <div class="grid grid-cols-7 border-b border-ink-200 text-center text-xs font-semibold muted dark:border-ink-800">
             @foreach (['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as $day)<div class="py-2">{{ __($day) }}</div>@endforeach
         </div>
         <div class="grid grid-cols-7">
-            @for ($i = 0; $i < $month->dayOfWeek; $i++)<div class="min-h-24 border-r border-b border-slate-100 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-900/40"></div>@endfor
+            @for ($i = 0; $i < $month->dayOfWeek; $i++)<div class="min-h-24 border-r border-b border-ink-100 bg-ink-50/50 dark:border-ink-800 dark:bg-ink-900/40"></div>@endfor
             @foreach ($days as $date => $items)
-                <div class="min-h-24 border-r border-b border-slate-100 p-1.5 dark:border-slate-800">
+                <div class="min-h-24 border-r border-b border-ink-100 p-1.5 dark:border-ink-800">
                     <p @class(['text-xs font-semibold', 'text-brand-600' => $date === now()->toDateString()])>{{ (int) substr($date, 8) }}</p>
                     <div class="mt-1 space-y-0.5">
                         @foreach ($items->take(3) as $leave)

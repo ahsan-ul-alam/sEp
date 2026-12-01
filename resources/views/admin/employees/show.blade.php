@@ -28,15 +28,15 @@
         <div class="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200" role="alert">
             <p class="font-semibold">{{ __('Temporary password (shown once)') }}</p>
             <p class="mt-1">{{ __('Share this securely with the employee. They must change it at first login.') }}</p>
-            <p class="mt-2 inline-block rounded-lg bg-white px-3 py-1.5 font-mono text-base tracking-wider dark:bg-slate-900">{{ $temporaryPassword }}</p>
+            <p class="mt-2 inline-block rounded-lg bg-white px-3 py-1.5 font-mono text-base tracking-wider dark:bg-ink-900">{{ $temporaryPassword }}</p>
         </div>
     @endif
 
     <div x-data="{ tab: 'overview' }">
-        <div class="no-print mb-4 flex gap-1 overflow-x-auto border-b border-slate-200 dark:border-slate-800" role="tablist">
+        <div class="no-print mb-4 flex gap-1 overflow-x-auto border-b border-ink-200 dark:border-ink-800" role="tablist">
             @foreach ($tabs as $key => $label)
-                <button type="button" role="tab" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap"
-                    :class="tab === '{{ $key }}' ? 'border-brand-600 text-brand-700 dark:text-brand-100' : 'border-transparent muted hover:text-slate-900 dark:hover:text-white'"
+                <button type="button" role="tab" class="tab"
+                    :class="tab === '{{ $key }}' ? 'tab-active' : ''"
                     :aria-selected="tab === '{{ $key }}'" x-on:click="tab = '{{ $key }}'">{{ $label }}</button>
             @endforeach
         </div>
@@ -48,13 +48,13 @@
                     @if ($employee->photo_path)
                         <img src="{{ route('employees.photo', $employee) }}" alt="" class="size-24 rounded-3xl object-cover">
                     @else
-                        <span class="grid size-24 place-items-center rounded-3xl bg-brand-100 text-2xl font-semibold text-brand-700">{{ $employee->initials() }}</span>
+                        <span class="grid size-24 place-items-center rounded-3xl bg-brand-400 text-2xl font-extrabold text-ink-950">{{ $employee->initials() }}</span>
                     @endif
                     <p class="mt-3 font-semibold">{{ $employee->full_name }}</p>
                     <p class="text-sm muted">{{ $employee->email }}</p>
                     <div class="mt-2"><x-status :value="$employee->status" /></div>
                 </div>
-                <dl class="mt-6 divide-y divide-slate-100 dark:divide-slate-800">
+                <dl class="mt-6 divide-y divide-ink-100 dark:divide-ink-800">
                     <div class="dl-row"><dt>{{ __('Department') }}</dt><dd>{{ $employee->department?->name ?? '—' }}</dd></div>
                     <div class="dl-row"><dt>{{ __('Office') }}</dt><dd>{{ $employee->office?->name ?? '—' }}</dd></div>
                     <div class="dl-row"><dt>{{ __('Manager') }}</dt><dd>{{ $employee->reportingManager?->full_name ?? '—' }}</dd></div>
@@ -180,7 +180,7 @@
         <div x-show="tab === 'history'" x-cloak>
             <x-card :title="__('Employment history')">
                 @forelse ($employee->histories as $history)
-                    <div class="flex gap-4 border-b border-slate-100 py-3 text-sm last:border-0 dark:border-slate-800">
+                    <div class="flex gap-4 border-b border-ink-100 py-3 text-sm last:border-0 dark:border-ink-800">
                         <div class="w-28 shrink-0 text-xs muted">{{ format_date($history->effective_date) }}</div>
                         <div class="min-w-0">
                             <p class="font-medium">{{ $history->change_type->label() }}</p>
@@ -190,7 +190,7 @@
                                 @endforeach
                             </p>
                             @if ($history->remarks)<p class="mt-1 text-xs">{{ $history->remarks }}</p>@endif
-                            <p class="mt-1 text-[11px] text-slate-400">{{ $history->creator?->name ?? __('System') }}</p>
+                            <p class="mt-1 text-[11px] text-ink-400">{{ $history->creator?->name ?? __('System') }}</p>
                         </div>
                     </div>
                 @empty
@@ -204,7 +204,7 @@
             <div x-show="tab === 'salary'" x-cloak class="space-y-6">
                 <x-card :title="__('Salary structures & revisions')">
                     @forelse ($employee->salaryStructures as $structure)
-                        <div class="border-b border-slate-100 py-3 last:border-0 dark:border-slate-800">
+                        <div class="border-b border-ink-100 py-3 last:border-0 dark:border-ink-800">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <p class="text-sm font-semibold">{{ __('Effective :date', ['date' => format_date($structure->effective_from)]) }} <x-badge>{{ \Illuminate\Support\Str::headline($structure->revision_type) }}</x-badge></p>
                                 <p class="text-sm">{{ __('Basic') }}: <strong>{{ money($structure->basic_salary) }}</strong></p>
@@ -231,7 +231,7 @@
                                     <x-input name="basic_salary" type="number" step="0.01" min="0" :label="__('Basic salary (monthly)')" :value="$latest ? \App\Support\Money::toDecimal($latest->basic_salary) : null" required />
                                     <x-select name="revision_type" :label="__('Revision type')" :options="['increment' => __('Increment'), 'promotion' => __('Promotion'), 'adjustment' => __('Adjustment'), 'initial' => __('Initial')]" />
                                 </div>
-                                <div class="table-wrap rounded-xl border border-slate-200 dark:border-slate-800">
+                                <div class="table-wrap rounded-xl border border-ink-200 dark:border-ink-800">
                                     <table class="table">
                                         <thead><tr><th>{{ __('Include') }}</th><th>{{ __('Component') }}</th><th>{{ __('Calculation') }}</th><th>{{ __('Amount / %') }}</th><th>{{ __('One-time month') }}</th></tr></thead>
                                         <tbody>
@@ -240,7 +240,7 @@
                                                 <tr>
                                                     <td>
                                                         <input type="hidden" name="components[{{ $i }}][salary_component_id]" value="{{ $salaryComponent->id }}">
-                                                        <input type="checkbox" name="components[{{ $i }}][enabled]" value="1" @checked($existing) class="size-4 rounded border-slate-300 text-brand-600" aria-label="{{ __('Include :c', ['c' => $salaryComponent->name]) }}">
+                                                        <input type="checkbox" name="components[{{ $i }}][enabled]" value="1" @checked($existing) class="size-4 rounded border-ink-300 text-brand-600" aria-label="{{ __('Include :c', ['c' => $salaryComponent->name]) }}">
                                                     </td>
                                                     <td>{{ $salaryComponent->name }} <x-badge :color="$salaryComponent->type->value === 'earning' ? 'green' : 'red'">{{ $salaryComponent->type->label() }}</x-badge></td>
                                                     <td>
@@ -277,7 +277,7 @@
         <div x-show="tab === 'shift'" x-cloak class="space-y-6">
             <x-card :title="__('Shift assignments')">
                 @forelse ($employee->shiftAssignments as $assignment)
-                    <div class="flex justify-between border-b border-slate-100 py-2.5 text-sm last:border-0 dark:border-slate-800">
+                    <div class="flex justify-between border-b border-ink-100 py-2.5 text-sm last:border-0 dark:border-ink-800">
                         <span>{{ $assignment->shift->name }} @if ($assignment->is_temporary)<x-badge color="amber">{{ __('Temporary') }}</x-badge>@endif</span>
                         <span class="muted">{{ format_date($assignment->effective_from) }} – {{ $assignment->effective_to ? format_date($assignment->effective_to) : __('ongoing') }}</span>
                     </div>
@@ -304,7 +304,7 @@
             <div x-show="tab === 'account'" x-cloak>
                 <x-card :title="__('Login account')">
                     @if ($employee->user)
-                        <dl class="mb-4 divide-y divide-slate-100 dark:divide-slate-800">
+                        <dl class="mb-4 divide-y divide-ink-100 dark:divide-ink-800">
                             <div class="dl-row"><dt>{{ __('Username') }}</dt><dd>{{ $employee->user->email }}</dd></div>
                             <div class="dl-row"><dt>{{ __('Status') }}</dt><dd>@if ($employee->user->is_active)<x-badge color="green">{{ __('Active') }}</x-badge>@else<x-badge color="red">{{ __('Inactive') }}</x-badge>@endif</dd></div>
                             <div class="dl-row"><dt>{{ __('Roles') }}</dt><dd>{{ $employee->user->roles->pluck('name')->implode(', ') ?: '—' }}</dd></div>

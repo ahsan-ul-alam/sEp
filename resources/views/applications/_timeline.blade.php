@@ -8,7 +8,7 @@
                     'bg-emerald-100 text-emerald-700' => $approval->status->value === 'approved',
                     'bg-red-100 text-red-700' => $approval->status->value === 'rejected',
                     'bg-orange-100 text-orange-700' => $approval->status->value === 'returned',
-                    'bg-slate-100 text-slate-500' => in_array($approval->status->value, ['skipped', 'superseded']),
+                    'bg-ink-100 text-ink-500' => in_array($approval->status->value, ['skipped', 'superseded']),
                     'bg-amber-100 text-amber-700' => $approval->status->value === 'pending',
                 ])>{{ $approval->step }}</span>
                 <div class="min-w-0">
@@ -29,10 +29,10 @@
 </x-card>
 
 <x-card :title="__('Timeline')">
-    <ol class="relative space-y-4 border-l border-slate-200 pl-5 dark:border-slate-700">
+    <ol class="relative space-y-4 border-l border-ink-200 pl-5 dark:border-ink-700">
         @foreach ($application->statusHistories as $history)
             <li class="relative text-sm">
-                <span class="absolute top-1 -left-[25px] size-2.5 rounded-full bg-brand-500 ring-4 ring-white dark:ring-slate-900"></span>
+                <span class="absolute top-1 -left-[25px] size-2.5 rounded-full bg-brand-500 ring-4 ring-white dark:ring-ink-900"></span>
                 <p class="font-medium">{{ \Illuminate\Support\Str::headline($history->event) }} → {{ $history->to_status->label() }}</p>
                 <p class="text-xs muted">{{ $history->user?->name ?? __('System') }} · {{ format_datetime($history->created_at) }}</p>
                 @if ($history->remarks)<p class="mt-1 text-xs">{{ $history->remarks }}</p>@endif
@@ -43,8 +43,8 @@
 
 <x-card :title="__('Comments')">
     @forelse ($application->comments as $comment)
-        <div class="border-b border-slate-100 py-3 text-sm first:pt-0 last:border-0 dark:border-slate-800">
-            <p class="text-xs muted"><span class="font-medium text-slate-700 dark:text-slate-200">{{ $comment->user?->name ?? __('Deleted user') }}</span> · {{ format_datetime($comment->created_at) }}</p>
+        <div class="border-b border-ink-100 py-3 text-sm first:pt-0 last:border-0 dark:border-ink-800">
+            <p class="text-xs muted"><span class="font-medium text-ink-700 dark:text-ink-200">{{ $comment->user?->name ?? __('Deleted user') }}</span> · {{ format_datetime($comment->created_at) }}</p>
             <p class="mt-1 whitespace-pre-line">{{ $comment->body }}</p>
         </div>
     @empty

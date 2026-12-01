@@ -9,7 +9,7 @@
                     @if ($notice->priority->value !== 'normal')<x-status :value="$notice->priority" />@endif
                     <span class="text-xs muted">{{ format_datetime($notice->publish_at ?? $notice->created_at) }}</span>
                 </div>
-                <h2 class="mt-2 text-base font-semibold text-slate-900 dark:text-white">{{ $notice->title }}</h2>
+                <h2 class="mt-2 text-base font-semibold text-ink-900 dark:text-white">{{ $notice->title }}</h2>
                 <p class="mt-1 line-clamp-2 text-sm muted">{{ $notice->body }}</p>
             </a>
         @empty

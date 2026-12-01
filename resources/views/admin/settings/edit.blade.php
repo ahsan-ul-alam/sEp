@@ -7,9 +7,9 @@
     <x-page-header :title="__('Settings')" :subtitle="__('Company profile and business rules. Changes are audited and apply going forward; approved payroll and recorded attendance keep their snapshots.')" />
 
     <x-ajax-form :action="route('settings.update')" :files="true" :reset="false" class="space-y-6" x-data="{ tab: 'company' }">
-        <div class="no-print flex gap-1 overflow-x-auto border-b border-slate-200 dark:border-slate-800" role="tablist">
+        <div class="no-print flex gap-1 overflow-x-auto border-b border-ink-200 dark:border-ink-800" role="tablist">
             @foreach (['company' => __('Company'), 'office' => __('Office & Attendance'), 'payroll' => __('Payroll'), 'workflow' => __('Applications & Leave')] as $key => $label)
-                <button type="button" role="tab" class="-mb-px border-b-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap" :class="tab === '{{ $key }}' ? 'border-brand-600 text-brand-700 dark:text-brand-100' : 'border-transparent muted'" x-on:click="tab = '{{ $key }}'">{{ $label }}</button>
+                <button type="button" role="tab" class="tab" :class="tab === '{{ $key }}' ? 'tab-active' : ''" x-on:click="tab = '{{ $key }}'">{{ $label }}</button>
             @endforeach
         </div>
 

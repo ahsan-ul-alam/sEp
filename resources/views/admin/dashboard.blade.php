@@ -1,5 +1,22 @@
 <x-layouts.app :title="__('Overview')">
-    <x-page-header :title="__('Overview')" :subtitle="format_date($today).' · '.__('Figures reflect the departments you can access.')" />
+    <section class="honeycomb-dark relative mb-7 overflow-hidden rounded-[1.75rem] bg-ink-950 p-6 text-white sm:p-8">
+        <div class="pointer-events-none absolute -top-28 -right-16 size-80 rounded-full bg-brand-400/25 blur-3xl"></div>
+        <div class="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+                <p class="eyebrow text-brand-300">{{ __('Overview') }} · {{ format_date($today) }}</p>
+                <h1 class="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{{ __('The hive at a glance') }}</h1>
+                <p class="mt-2 max-w-xl text-sm text-ink-300">{{ __('Live attendance, approvals and payroll for the departments you can access.') }}</p>
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-center sm:min-w-[26rem]">
+                @foreach ([[__('Present'), $stats['present'], 'text-emerald-300'], [__('Signed in now'), $stats['signed_in'], 'text-brand-300'], [__('Awaiting you'), $stats['pending_applications'], 'text-white']] as [$label, $value, $color])
+                    <div class="rounded-2xl bg-white/[0.06] px-3 py-3 ring-1 ring-white/[0.08]">
+                        <p class="font-display text-3xl font-extrabold tabular-nums {{ $color }}">{{ $value }}</p>
+                        <p class="mt-0.5 text-[11px] font-bold tracking-wider text-ink-400 uppercase">{{ $label }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
 
     <div class="mb-6 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
         <x-stat :label="__('Total employees')" :value="$stats['total']" icon="users" :hint="__(':n active', ['n' => $stats['active']])" :href="auth()->user()->can('employees.view') ? route('employees.index') : null" />
@@ -46,7 +63,7 @@
     <div class="grid gap-6 lg:grid-cols-3">
         <x-card :title="__('Pending your approval')">
             @forelse ($pendingApprovals as $application)
-                <a href="{{ route('applications.show', $application) }}" class="flex items-center justify-between gap-2 border-b border-slate-100 py-2 text-sm last:border-0 hover:opacity-80 dark:border-slate-800">
+                <a href="{{ route('applications.show', $application) }}" class="flex items-center justify-between gap-2 border-b border-ink-100 py-2 text-sm last:border-0 hover:opacity-80 dark:border-ink-800">
                     <span class="min-w-0"><span class="block truncate font-medium">{{ $application->employee->full_name }}</span><span class="text-xs muted">{{ $application->type->name }} · {{ $application->tracking_number }}</span></span>
                     <x-status :value="$application->status" />
                 </a>
@@ -57,7 +74,7 @@
 
         <x-card :title="__('Today’s attendance feed')">
             @forelse ($feed as $record)
-                <div class="flex items-center justify-between border-b border-slate-100 py-2 text-sm last:border-0 dark:border-slate-800">
+                <div class="flex items-center justify-between border-b border-ink-100 py-2 text-sm last:border-0 dark:border-ink-800">
                     <span>{{ $record->employee->full_name }}</span>
                     <span class="text-xs muted">{{ format_time($record->sign_in_at) }}@if ($record->sign_out_at) – {{ format_time($record->sign_out_at) }}@endif @if ($record->is_late)<x-badge color="amber">{{ __('Late') }}</x-badge>@endif</span>
                 </div>
@@ -68,7 +85,7 @@
 
         <x-card :title="__('Recent applications')">
             @forelse ($recentApplications as $application)
-                <div class="flex items-center justify-between gap-2 border-b border-slate-100 py-2 text-sm last:border-0 dark:border-slate-800">
+                <div class="flex items-center justify-between gap-2 border-b border-ink-100 py-2 text-sm last:border-0 dark:border-ink-800">
                     <span class="min-w-0"><span class="block truncate">{{ $application->subject }}</span><span class="text-xs muted">{{ $application->employee->full_name }}</span></span>
                     <x-status :value="$application->status" />
                 </div>
@@ -83,7 +100,7 @@
 
         <x-card :title="__('Recent employees')">
             @forelse ($recentEmployees as $employee)
-                <div class="flex items-center justify-between border-b border-slate-100 py-2 text-sm last:border-0 dark:border-slate-800">
+                <div class="flex items-center justify-between border-b border-ink-100 py-2 text-sm last:border-0 dark:border-ink-800">
                     <span>{{ $employee->full_name }}<span class="block text-xs muted">{{ $employee->department?->name }}</span></span>
                     <span class="text-xs muted">{{ format_date($employee->joining_date) }}</span>
                 </div>
@@ -95,7 +112,7 @@
         @can('audit.view')
             <x-card :title="__('Recent administrative activity')">
                 @forelse ($activities as $log)
-                    <div class="border-b border-slate-100 py-2 text-xs last:border-0 dark:border-slate-800">
+                    <div class="border-b border-ink-100 py-2 text-xs last:border-0 dark:border-ink-800">
                         <p class="font-mono">{{ $log->action }}</p>
                         <p class="muted">{{ $log->user?->name ?? __('System') }} · {{ $log->created_at->diffForHumans() }}</p>
                     </div>

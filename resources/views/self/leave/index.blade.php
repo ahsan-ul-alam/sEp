@@ -13,7 +13,7 @@
                     <x-input name="end_date" type="date" :label="__('End date')" required />
                 </div>
                 <x-select name="day_part" :label="__('Duration')" :options="$dayParts" value="full" required :help="__('Half day is only available for single-day leave.')" />
-                <p class="rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-700 dark:bg-brand-500/10 dark:text-brand-100" x-show="days !== null" x-cloak>
+                <p class="rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-700 dark:bg-brand-500/10 dark:text-brand-300" x-show="days !== null" x-cloak>
                     {{ __('Chargeable working days:') }} <strong x-text="days"></strong>
                 </p>
                 <x-textarea name="reason" :label="__('Reason')" required />

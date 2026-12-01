@@ -13,7 +13,7 @@
     @if (session('temporary_password'))
         <div class="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200" role="alert">
             <p class="font-semibold">{{ __('Temporary password (shown once)') }}</p>
-            <p class="mt-2 inline-block rounded-lg bg-white px-3 py-1.5 font-mono text-base tracking-wider dark:bg-slate-900">{{ session('temporary_password') }}</p>
+            <p class="mt-2 inline-block rounded-lg bg-white px-3 py-1.5 font-mono text-base tracking-wider dark:bg-ink-900">{{ session('temporary_password') }}</p>
         </div>
     @endif
 

@@ -11,7 +11,7 @@
         <form action="{{ route('employees.index') }}" method="GET" class="card card-body mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6" x-on:submit.prevent="filter($event)" x-on:change="filter($event)">
             <div class="relative lg:col-span-2">
                 <label for="search" class="sr-only">{{ __('Search') }}</label>
-                <x-icon name="search" class="pointer-events-none absolute top-2.5 left-3 size-4 text-slate-400" />
+                <x-icon name="search" class="pointer-events-none absolute top-2.5 left-3 size-4 text-ink-400" />
                 <input id="search" type="search" name="search" value="{{ request('search') }}" placeholder="{{ __('Name, ID, email or phone') }}" class="input pl-9" x-on:input="debounced($event)" x-on:change.stop>
             </div>
             @foreach (['department' => [$departments, __('All departments')], 'designation' => [$designations, __('All designations')], 'office' => [$offices, __('All offices')], 'status' => [$statuses, __('All statuses')]] as $key => [$options, $placeholder])
@@ -46,9 +46,9 @@
                                                     @if ($employee->photo_path)
                                                         <img src="{{ route('employees.photo', $employee) }}" alt="" class="size-9 rounded-full object-cover" loading="lazy">
                                                     @else
-                                                        <span class="grid size-9 place-items-center rounded-full bg-brand-100 text-xs font-semibold text-brand-700">{{ $employee->initials() }}</span>
+                                                        <span class="grid size-9 place-items-center hex bg-brand-400 text-xs font-extrabold text-ink-950">{{ $employee->initials() }}</span>
                                                     @endif
-                                                    <span class="min-w-0"><span class="block truncate font-medium text-slate-900 dark:text-white">{{ $employee->full_name }}</span><span class="text-xs muted">{{ $employee->employee_code }} · {{ $employee->designation?->name }}</span></span>
+                                                    <span class="min-w-0"><span class="block truncate font-medium text-ink-900 dark:text-white">{{ $employee->full_name }}</span><span class="text-xs muted">{{ $employee->employee_code }} · {{ $employee->designation?->name }}</span></span>
                                                 </a>
                                             </td>
                                             <td class="hidden md:table-cell">{{ $employee->department?->name ?? '—' }}</td>

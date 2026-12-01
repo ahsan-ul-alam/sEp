@@ -7,7 +7,7 @@
                 @if ($employee?->photo_path)
                     <img src="{{ route('employees.photo', $employee) }}" alt="" class="size-24 rounded-3xl object-cover">
                 @else
-                    <span class="grid size-24 place-items-center rounded-3xl bg-brand-100 text-2xl font-semibold text-brand-700">{{ $user->initials() }}</span>
+                    <span class="grid size-24 place-items-center rounded-3xl bg-brand-400 text-2xl font-extrabold text-ink-950">{{ $user->initials() }}</span>
                 @endif
                 <p class="mt-3 text-lg font-semibold">{{ $employee?->full_name ?? $user->name }}</p>
                 <p class="text-sm muted">{{ $user->email }}</p>
@@ -16,7 +16,7 @@
                 </div>
             </div>
             @if ($employee)
-                <dl class="mt-6 divide-y divide-slate-100 dark:divide-slate-800">
+                <dl class="mt-6 divide-y divide-ink-100 dark:divide-ink-800">
                     <div class="dl-row"><dt>{{ __('Employee ID') }}</dt><dd>{{ $employee->employee_code }}</dd></div>
                     <div class="dl-row"><dt>{{ __('Department') }}</dt><dd>{{ $employee->department?->name ?? '—' }}</dd></div>
                     <div class="dl-row"><dt>{{ __('Designation') }}</dt><dd>{{ $employee->designation?->name ?? '—' }}</dd></div>
@@ -48,7 +48,7 @@
 
             @if ($employee && $employee->documents->isNotEmpty())
                 <x-card :title="__('My documents')">
-                    <ul class="divide-y divide-slate-100 text-sm dark:divide-slate-800">
+                    <ul class="divide-y divide-ink-100 text-sm dark:divide-ink-800">
                         @foreach ($employee->documents as $document)
                             <li class="flex items-center justify-between py-2">
                                 <span>{{ $document->title }} <span class="text-xs muted">{{ $document->category }}</span></span>

@@ -21,7 +21,7 @@
 
             <x-card :title="__('Recent correction requests')">
                 @forelse ($corrections as $correction)
-                    <div class="flex items-center justify-between gap-3 border-b border-slate-100 py-2.5 text-sm last:border-0 dark:border-slate-800">
+                    <div class="flex items-center justify-between gap-3 border-b border-ink-100 py-2.5 text-sm last:border-0 dark:border-ink-800">
                         <div>
                             <p class="font-medium">{{ $correction->type->label() }}</p>
                             <p class="text-xs muted">{{ format_date($correction->work_date) }} · {{ $correction->application?->tracking_number ?? __('Manual adjustment') }}</p>
@@ -43,9 +43,9 @@
                     </form>
                 </x-slot:actions>
                 <x-slot:title>{{ $month->translatedFormat('F Y') }}</x-slot:title>
-                <div class="grid grid-cols-2 gap-3 border-b border-slate-100 p-5 sm:grid-cols-4 dark:border-slate-800">
+                <div class="grid grid-cols-2 gap-3 border-b border-ink-100 p-5 sm:grid-cols-4 dark:border-ink-800">
                     @foreach (['present' => __('Present'), 'late' => __('Late'), 'absent' => __('Absent'), 'on_leave' => __('On leave')] as $key => $label)
-                        <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+                        <div class="rounded-xl bg-ink-50 p-3 dark:bg-ink-800/60">
                             <p class="text-xs muted">{{ $label }}</p>
                             <p class="text-lg font-semibold">{{ $summary[$key] ?? 0 }}</p>
                         </div>
@@ -76,7 +76,7 @@
                             </tbody>
                         </table>
                     </div>
-                    <p class="border-t border-slate-100 px-5 py-3 text-xs muted dark:border-slate-800">{{ __('Total worked this month: :t', ['t' => format_minutes($totalWorked)]) }}</p>
+                    <p class="border-t border-ink-100 px-5 py-3 text-xs muted dark:border-ink-800">{{ __('Total worked this month: :t', ['t' => format_minutes($totalWorked)]) }}</p>
                 @endif
             </x-card>
         </div>

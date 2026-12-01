@@ -4,8 +4,8 @@
     </x-page-header>
 
     <div class="flex justify-center">
-        <div class="w-[340px] overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg print:shadow-none dark:border-slate-700 dark:bg-slate-900">
-            <div class="bg-gradient-to-br from-brand-600 to-indigo-700 px-6 py-5 text-center text-white">
+        <div class="w-[340px] overflow-hidden rounded-3xl border border-ink-200 bg-white shadow-lg print:shadow-none dark:border-ink-700 dark:bg-ink-900">
+            <div class="honeycomb-dark bg-ink-950 px-6 py-5 text-center text-white">
                 <p class="text-sm font-semibold">{{ setting('company.name') }}</p>
                 <p class="text-xs text-white/80">{{ $employee->office?->name }}</p>
             </div>
@@ -13,12 +13,12 @@
                 @if ($employee->photo_path)
                     <img src="{{ route('employees.photo', $employee) }}" alt="" class="size-28 rounded-2xl object-cover ring-4 ring-white">
                 @else
-                    <span class="grid size-28 place-items-center rounded-2xl bg-brand-100 text-3xl font-semibold text-brand-700">{{ $employee->initials() }}</span>
+                    <span class="grid size-28 place-items-center rounded-2xl bg-brand-400 text-3xl font-extrabold text-ink-950">{{ $employee->initials() }}</span>
                 @endif
-                <p class="mt-4 text-lg font-semibold text-slate-900 dark:text-white">{{ $employee->full_name }}</p>
+                <p class="mt-4 text-lg font-semibold text-ink-900 dark:text-white">{{ $employee->full_name }}</p>
                 <p class="text-sm muted">{{ $employee->designation?->name }}</p>
                 <p class="text-sm muted">{{ $employee->department?->name }}</p>
-                <div class="mt-4 w-full space-y-1 rounded-2xl bg-slate-50 p-3 text-left text-xs dark:bg-slate-800">
+                <div class="mt-4 w-full space-y-1 rounded-2xl bg-ink-50 p-3 text-left text-xs dark:bg-ink-800">
                     <p><span class="muted">{{ __('Employee ID') }}:</span> <strong>{{ $employee->employee_code }}</strong></p>
                     <p><span class="muted">{{ __('Joined') }}:</span> {{ format_date($employee->joining_date) }}</p>
                     @if ($employee->blood_group)<p><span class="muted">{{ __('Blood group') }}:</span> {{ $employee->blood_group }}</p>@endif

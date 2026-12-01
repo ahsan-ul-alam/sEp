@@ -8,10 +8,10 @@
     @forelse ($items as $label => $value)
         <div title="{{ $label }}: {{ $fmt($value) }}">
             <div class="flex justify-between gap-2 text-xs">
-                <span class="truncate text-slate-700 dark:text-slate-300">{{ $label }}</span>
-                <span class="shrink-0 font-medium tabular-nums text-slate-900 dark:text-white">{{ $fmt($value) }}</span>
+                <span class="truncate text-ink-700 dark:text-ink-300">{{ $label }}</span>
+                <span class="shrink-0 font-medium tabular-nums text-ink-900 dark:text-white">{{ $fmt($value) }}</span>
             </div>
-            <div class="mt-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800">
+            <div class="mt-1 h-2 rounded-full bg-ink-100 dark:bg-ink-800">
                 <div class="h-2 rounded-full" style="background: var(--series-1); width: {{ $max > 0 ? max(0, min(100, $value / $max * 100)) : 0 }}%"></div>
             </div>
         </div>

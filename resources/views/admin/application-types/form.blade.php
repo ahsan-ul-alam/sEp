@@ -32,7 +32,7 @@
             <x-card :title="__('Structured fields')" :subtitle="$editing && $type->is_system ? __('Fields of system types are fixed because approval handlers depend on them.') : __('Text, textarea, number, date, dropdown or file attachment.')">
                 <div x-data="{ rows: @js($fieldRows), add() { this.rows.push({ id: null, label: '', type: 'text', options: '', is_required: false }) } }" class="space-y-3">
                     <template x-for="(row, index) in rows" :key="index">
-                        <div class="grid gap-3 rounded-2xl border border-slate-200 p-3 sm:grid-cols-12 dark:border-slate-700">
+                        <div class="grid gap-3 rounded-2xl border border-ink-200 p-3 sm:grid-cols-12 dark:border-ink-700">
                             <input type="hidden" :name="`fields[${index}][id]`" :value="row.id">
                             <div class="sm:col-span-4">
                                 <label class="label" :for="`fl${index}`">{{ __('Label') }}</label>

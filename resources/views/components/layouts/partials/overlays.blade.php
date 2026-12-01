@@ -14,9 +14,9 @@
 {{-- Confirmation modal --}}
 <div x-data x-show="$store.confirm.open" x-cloak class="no-print fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center" role="alertdialog" aria-modal="true"
     x-on:keydown.escape.window="$store.confirm.open && $store.confirm.answer(false)">
-    <div class="absolute inset-0 bg-slate-950/40 backdrop-blur-sm" x-on:click="$store.confirm.answer(false)"></div>
+    <div class="absolute inset-0 bg-ink-950/40 backdrop-blur-sm" x-on:click="$store.confirm.answer(false)"></div>
     <div class="card relative w-full max-w-md p-6" x-effect="$store.confirm.open && $nextTick(() => $refs.confirmYes.focus())">
-        <h2 class="text-base font-semibold text-slate-900 dark:text-white" x-text="$store.confirm.title"></h2>
+        <h2 class="text-base font-semibold text-ink-900 dark:text-white" x-text="$store.confirm.title"></h2>
         <p class="mt-2 text-sm muted" x-text="$store.confirm.message"></p>
         <div class="mt-6 flex justify-end gap-2">
             <button type="button" class="btn btn-secondary" x-on:click="$store.confirm.answer(false)">{{ __('Cancel') }}</button>

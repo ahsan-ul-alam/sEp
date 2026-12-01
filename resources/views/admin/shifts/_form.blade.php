@@ -14,7 +14,7 @@
         <legend class="label">{{ __('Weekly off days') }}</legend>
         <div class="flex flex-wrap gap-3">
             @foreach (\App\Models\Shift::DAY_NAMES as $day => $name)
-                <label class="flex items-center gap-1.5 text-sm"><input type="checkbox" name="weekly_off_days[]" value="{{ $day }}" @checked(in_array($day, array_map('intval', $shift->weekly_off_days ?? []), true)) class="size-4 rounded border-slate-300 text-brand-600">{{ __($name) }}</label>
+                <label class="flex items-center gap-1.5 text-sm"><input type="checkbox" name="weekly_off_days[]" value="{{ $day }}" @checked(in_array($day, array_map('intval', $shift->weekly_off_days ?? []), true)) class="size-4 rounded border-ink-300 text-brand-600">{{ __($name) }}</label>
             @endforeach
         </div>
     </fieldset>

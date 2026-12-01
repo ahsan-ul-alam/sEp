@@ -35,10 +35,10 @@
                         <path d="M{{ $x }},{{ $plotBottom }} V{{ $y + min(4, $h) }} q0,-{{ min(4, $h) }} {{ min(4, $barWidth / 2) }},-{{ min(4, $h) }} H{{ $x + $barWidth - min(4, $barWidth / 2) }} q{{ min(4, $barWidth / 2) }},0 {{ min(4, $barWidth / 2) }},{{ min(4, $h) }} V{{ $plotBottom }} Z" fill="var(--series-1)" class="pointer-events-none transition-opacity group-hover:opacity-80" />
                     @endif
                     @if ($i === $peak || $i === $count - 1)
-                        <text x="{{ $x + $barWidth / 2 }}" y="{{ $y - 4 }}" text-anchor="middle" class="fill-slate-600 text-[11px] dark:fill-slate-300">{{ $fmt($value) }}</text>
+                        <text x="{{ $x + $barWidth / 2 }}" y="{{ $y - 4 }}" text-anchor="middle" class="fill-ink-600 text-[11px] dark:fill-ink-300">{{ $fmt($value) }}</text>
                     @endif
                     @if ($i % $labelEvery === 0)
-                        <text x="{{ $slot * $i + $slot / 2 }}" y="{{ $height - 6 }}" text-anchor="middle" class="fill-slate-500 text-[10px] dark:fill-slate-400">{{ $labels[$i] ?? '' }}</text>
+                        <text x="{{ $slot * $i + $slot / 2 }}" y="{{ $height - 6 }}" text-anchor="middle" class="fill-ink-500 text-[10px] dark:fill-ink-400">{{ $labels[$i] ?? '' }}</text>
                     @endif
                 </g>
             @endforeach

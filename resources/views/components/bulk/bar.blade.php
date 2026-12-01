@@ -11,7 +11,7 @@
         class="no-print glass sticky top-16 z-10 mb-4 rounded-2xl border border-brand-200 p-3 shadow-lg dark:border-brand-500/30"
         role="region" aria-label="{{ __('Bulk actions') }}">
         <div class="flex flex-wrap items-end gap-3">
-            <p class="pb-2 text-sm font-semibold text-slate-900 dark:text-white"><span x-text="selected.length"></span> {{ __('selected') }}</p>
+            <p class="pb-2 text-sm font-semibold text-ink-900 dark:text-white"><span x-text="selected.length"></span> {{ __('selected') }}</p>
             <div>
                 <label class="label" for="bulk-action-{{ $resource }}">{{ __('Action') }}</label>
                 <select id="bulk-action-{{ $resource }}" class="input py-1.5" x-model="action" x-ref="actionSelect">

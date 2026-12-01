@@ -1,5 +1,5 @@
 @if ($paginator->hasPages())
-    <nav role="navigation" aria-label="{{ __('Pagination') }}" class="flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-sm dark:border-slate-800">
+    <nav role="navigation" aria-label="{{ __('Pagination') }}" class="flex items-center justify-between gap-3 border-t border-ink-100 px-4 py-3 text-sm dark:border-ink-800">
         <p class="muted">{{ __('Showing :from–:to of :total', ['from' => $paginator->firstItem(), 'to' => $paginator->lastItem(), 'total' => $paginator->total()]) }}</p>
         <div class="flex items-center gap-1">
             @if ($paginator->onFirstPage())

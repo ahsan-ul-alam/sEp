@@ -59,7 +59,7 @@
 
         <x-card :title="__('Correction history')">
             @forelse ($corrections as $correction)
-                <div class="border-b border-slate-100 py-2.5 text-sm last:border-0 dark:border-slate-800">
+                <div class="border-b border-ink-100 py-2.5 text-sm last:border-0 dark:border-ink-800">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-medium">{{ format_date($correction->work_date) }} — {{ $correction->type->label() }}</span>
                         <x-status :value="$correction->status" />

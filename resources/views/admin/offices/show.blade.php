@@ -56,7 +56,7 @@
                             this.loading = false;
                             if (ok) { this.detected = data; } else { $store.toasts.push(data.message, 'error'); }
                         } }">
-                        <div class="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-slate-300 p-4 dark:border-slate-700">
+                        <div class="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-ink-300 p-4 dark:border-ink-700">
                             <button type="button" class="btn btn-secondary" x-on:click="detect()" :disabled="loading"><x-icon name="wifi" class="size-4" />{{ __('Use Current Public IP') }}</button>
                             <p class="text-sm muted" x-show="!detected">{{ __('Detects the public IP the server sees for your current connection. Use it while connected to the office network.') }}</p>
                             <template x-if="detected">
@@ -86,7 +86,7 @@
             </x-card>
             <x-card :title="__('Change history')">
                 @forelse ($history as $log)
-                    <div class="border-b border-slate-100 py-2 text-xs last:border-0 dark:border-slate-800">
+                    <div class="border-b border-ink-100 py-2 text-xs last:border-0 dark:border-ink-800">
                         <p class="font-medium">{{ \Illuminate\Support\Str::after($log->action, '.') }} — {{ $log->new_values['cidr'] ?? $log->old_values['cidr'] ?? '' }}</p>
                         @if (isset($log->old_values['cidr'], $log->new_values['cidr']))<p class="muted">{{ $log->old_values['cidr'] }} → {{ $log->new_values['cidr'] }}</p>@endif
                         <p class="muted">{{ $log->user?->name ?? __('System') }} · {{ format_datetime($log->created_at) }}</p>

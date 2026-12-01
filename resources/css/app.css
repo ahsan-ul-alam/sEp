@@ -7,34 +7,94 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+|--------------------------------------------------------------------------
+| Sellbees Portal design tokens — "honey & ink"
+|--------------------------------------------------------------------------
+| brand = honey (accents, primary actions). ink = deep blue-black (shell, text).
+| Primary buttons use ink text on honey for WCAG-compliant contrast.
+*/
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-    --color-brand-50: oklch(0.97 0.02 265);
-    --color-brand-100: oklch(0.93 0.04 265);
-    --color-brand-500: oklch(0.58 0.19 265);
-    --color-brand-600: oklch(0.51 0.2 265);
-    --color-brand-700: oklch(0.45 0.19 265);
+    --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
+    --font-display: 'Bricolage Grotesque', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+
+    --color-brand-50: #fff9eb;
+    --color-brand-100: #ffefc2;
+    --color-brand-200: #ffe08a;
+    --color-brand-300: #ffcd4d;
+    --color-brand-400: #fbb924;
+    --color-brand-500: #f0a30a;
+    --color-brand-600: #c98305;
+    --color-brand-700: #9c6306;
+    --color-brand-800: #74490a;
+    --color-brand-900: #4d310b;
+
+    --color-ink-50: #f4f6fa;
+    --color-ink-100: #e6eaf2;
+    --color-ink-200: #c9d0de;
+    --color-ink-300: #9aa5bb;
+    --color-ink-400: #6b778f;
+    --color-ink-500: #4a556c;
+    --color-ink-600: #343e53;
+    --color-ink-700: #252e40;
+    --color-ink-800: #19202e;
+    --color-ink-900: #111722;
+    --color-ink-950: #0a0e16;
+
+    --color-cream: #fbf8f1;
+
+    --radius-card: 1.25rem;
+    --shadow-soft: 0 1px 2px rgb(17 23 34 / 0.04), 0 8px 24px -12px rgb(17 23 34 / 0.12);
+    --shadow-honey: 0 10px 30px -12px rgb(240 163 10 / 0.55);
 }
 
 [x-cloak] {
     display: none !important;
 }
 
-/* Data-viz roles (validated reference palette, light & dark steps). */
+@keyframes wave {
+    0%, 60%, 100% { transform: rotate(0deg); }
+    10%, 30% { transform: rotate(14deg); }
+    20% { transform: rotate(-8deg); }
+    40% { transform: rotate(-4deg); }
+    50% { transform: rotate(10deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Data-viz roles (single honey series; values are always shown as text or table). */
 :root {
-    --series-1: #257de0;
-    --chart-grid: #e2e8f0;
+    --series-1: #c98305;
+    --chart-grid: #ece6d8;
 }
 
 .dark {
-    --series-1: #338ced;
-    --chart-grid: #1e293b;
+    --series-1: #d28e05;
+    --chart-grid: #232b3b;
 }
 
 @layer base {
     html {
-        @apply bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200;
+        @apply bg-cream text-ink-800 antialiased dark:bg-ink-950 dark:text-ink-100;
+        font-feature-settings: 'ss01', 'cv11';
+    }
+
+    h1,
+    h2,
+    h3,
+    .font-display {
+        font-family: var(--font-display);
+        letter-spacing: -0.015em;
+    }
+
+    ::selection {
+        @apply bg-brand-200 text-ink-900;
     }
 
     :focus-visible {
@@ -43,12 +103,23 @@
 }
 
 @layer components {
+    /* Subtle honeycomb texture (decorative). */
+    .honeycomb {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66 0 50V18L28 2l28 16v32L28 66zm0 32L0 82V50l28 16 28-16v32L28 98z' fill='none' stroke='%23f0a30a' stroke-opacity='.14' stroke-width='1.2'/%3E%3C/svg%3E");
+        background-size: 56px 98px;
+    }
+
+    .honeycomb-dark {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cpath d='M28 66 0 50V18L28 2l28 16v32L28 66zm0 32L0 82V50l28 16 28-16v32L28 98z' fill='none' stroke='%23fbb924' stroke-opacity='.08' stroke-width='1.2'/%3E%3C/svg%3E");
+        background-size: 56px 98px;
+    }
+
     .glass {
-        @apply border border-white/60 bg-white/70 backdrop-blur-xl dark:border-white/5 dark:bg-slate-900/70;
+        @apply border border-ink-900/5 bg-white/75 backdrop-blur-xl dark:border-white/5 dark:bg-ink-900/75;
     }
 
     .card {
-        @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-slate-800 dark:bg-slate-900;
+        @apply rounded-[var(--radius-card)] border border-ink-900/[0.06] bg-white shadow-[var(--shadow-soft)] dark:border-white/[0.06] dark:bg-ink-900;
     }
 
     .card-body {
@@ -56,19 +127,23 @@
     }
 
     .card-title {
-        @apply text-sm font-semibold text-slate-900 dark:text-white;
+        @apply font-display text-[15px] font-semibold text-ink-900 dark:text-white;
     }
 
     .muted {
-        @apply text-slate-500 dark:text-slate-400;
+        @apply text-ink-400 dark:text-ink-300;
+    }
+
+    .eyebrow {
+        @apply text-[11px] font-bold tracking-[0.14em] text-brand-700 uppercase dark:text-brand-300;
     }
 
     .label {
-        @apply mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300;
+        @apply mb-1.5 block text-[13px] font-semibold text-ink-700 dark:text-ink-200;
     }
 
     .input {
-        @apply block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100;
+        @apply block w-full rounded-xl border border-ink-900/10 bg-white px-3.5 py-2.5 text-sm text-ink-900 shadow-[inset_0_1px_2px_rgb(17_23_34/0.04)] transition placeholder:text-ink-300 hover:border-ink-900/20 focus:border-brand-500 focus:ring-4 focus:ring-brand-400/20 focus:outline-none disabled:opacity-60 dark:border-white/10 dark:bg-ink-950 dark:text-white dark:placeholder:text-ink-500;
     }
 
     .input-error {
@@ -76,67 +151,71 @@
     }
 
     .field-error {
-        @apply mt-1 text-xs font-medium text-red-600 dark:text-red-400;
+        @apply mt-1.5 text-xs font-semibold text-red-600 dark:text-red-400;
     }
 
     .btn {
-        @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0;
     }
 
     .btn-primary {
-        @apply bg-brand-600 text-white shadow-sm hover:bg-brand-700 focus-visible:outline-brand-600;
+        @apply bg-brand-400 text-ink-950 shadow-[var(--shadow-honey)] hover:bg-brand-300 focus-visible:outline-brand-500;
+    }
+
+    .btn-dark {
+        @apply bg-ink-900 text-white hover:bg-ink-800 dark:bg-white dark:text-ink-900 dark:hover:bg-ink-100;
     }
 
     .btn-secondary {
-        @apply border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800;
+        @apply border border-ink-900/10 bg-white text-ink-700 shadow-sm hover:border-ink-900/20 hover:bg-ink-50 dark:border-white/10 dark:bg-ink-900 dark:text-ink-100 dark:hover:bg-ink-800;
     }
 
     .btn-danger {
-        @apply bg-red-600 text-white hover:bg-red-700 focus-visible:outline-red-600;
+        @apply bg-red-600 text-white shadow-sm hover:bg-red-700 focus-visible:outline-red-600;
     }
 
     .btn-success {
-        @apply bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:outline-emerald-600;
+        @apply bg-emerald-600 text-white shadow-sm hover:bg-emerald-700 focus-visible:outline-emerald-600;
     }
 
     .btn-ghost {
-        @apply text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800;
+        @apply text-ink-500 hover:bg-ink-900/5 hover:text-ink-900 dark:text-ink-300 dark:hover:bg-white/5 dark:hover:text-white;
     }
 
     .btn-sm {
-        @apply px-3 py-1.5 text-xs;
+        @apply rounded-lg px-3 py-1.5 text-xs;
     }
 
     .badge {
-        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset;
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap ring-1 ring-inset;
     }
 
     .badge-green {
-        @apply bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/20;
+        @apply bg-emerald-50 text-emerald-700 ring-emerald-600/15 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/20;
     }
 
     .badge-red {
-        @apply bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/20;
+        @apply bg-red-50 text-red-700 ring-red-600/15 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/20;
     }
 
     .badge-amber {
-        @apply bg-amber-50 text-amber-800 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/20;
+        @apply bg-brand-50 text-brand-800 ring-brand-600/20 dark:bg-brand-500/10 dark:text-brand-200 dark:ring-brand-500/20;
     }
 
     .badge-blue {
-        @apply bg-blue-50 text-blue-700 ring-blue-600/20 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-500/20;
+        @apply bg-sky-50 text-sky-700 ring-sky-600/15 dark:bg-sky-500/10 dark:text-sky-300 dark:ring-sky-500/20;
     }
 
     .badge-gray {
-        @apply bg-slate-100 text-slate-700 ring-slate-500/20 dark:bg-slate-500/10 dark:text-slate-300 dark:ring-slate-500/20;
+        @apply bg-ink-50 text-ink-600 ring-ink-500/15 dark:bg-white/5 dark:text-ink-200 dark:ring-white/10;
     }
 
     .badge-purple {
-        @apply bg-violet-50 text-violet-700 ring-violet-600/20 dark:bg-violet-500/10 dark:text-violet-300 dark:ring-violet-500/20;
+        @apply bg-violet-50 text-violet-700 ring-violet-600/15 dark:bg-violet-500/10 dark:text-violet-300 dark:ring-violet-500/20;
     }
 
     .badge-orange {
-        @apply bg-orange-50 text-orange-700 ring-orange-600/20 dark:bg-orange-500/10 dark:text-orange-300 dark:ring-orange-500/20;
+        @apply bg-orange-50 text-orange-700 ring-orange-600/15 dark:bg-orange-500/10 dark:text-orange-300 dark:ring-orange-500/20;
     }
 
     .table-wrap {
@@ -144,39 +223,62 @@
     }
 
     .table {
-        @apply min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-800;
+        @apply min-w-full text-sm;
+    }
+
+    .table thead {
+        @apply bg-ink-50/70 dark:bg-white/[0.02];
     }
 
     .table th {
-        @apply px-4 py-3 text-left text-xs font-semibold tracking-wide whitespace-nowrap text-slate-500 uppercase dark:text-slate-400;
+        @apply border-b border-ink-900/[0.06] px-4 py-3 text-left text-[11px] font-bold tracking-[0.08em] whitespace-nowrap text-ink-400 uppercase dark:border-white/[0.06] dark:text-ink-300;
     }
 
     .table td {
-        @apply px-4 py-3 align-middle text-slate-700 dark:text-slate-300;
+        @apply px-4 py-3.5 align-middle text-ink-700 dark:text-ink-200;
     }
 
     .table tbody tr {
-        @apply hover:bg-slate-50/70 dark:hover:bg-slate-800/40;
+        @apply border-b border-ink-900/[0.04] transition-colors last:border-0 hover:bg-brand-50/50 dark:border-white/[0.04] dark:hover:bg-white/[0.03];
     }
 
-    .table tbody {
-        @apply divide-y divide-slate-100 dark:divide-slate-800;
+    .table tbody tr:has(input[data-bulk-id]:checked) {
+        @apply bg-brand-50 dark:bg-brand-500/10;
     }
 
+    /* Sidebar (always ink). */
     .nav-link {
-        @apply flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white;
+        @apply relative flex items-center gap-3 rounded-xl px-3 py-2 text-[13.5px] font-semibold text-ink-300 transition hover:bg-white/[0.06] hover:text-white;
     }
 
     .nav-link-active {
-        @apply bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-100;
+        @apply bg-brand-400/[0.12] text-brand-300 hover:bg-brand-400/[0.16] hover:text-brand-200;
+    }
+
+    .nav-link-active::before {
+        content: '';
+        @apply absolute top-2 bottom-2 -left-3 w-1 rounded-r-full bg-brand-400;
+    }
+
+    /* Menu items on light dropdowns. */
+    .menu-link {
+        @apply flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-ink-600 transition hover:bg-ink-900/5 hover:text-ink-900 dark:text-ink-200 dark:hover:bg-white/5 dark:hover:text-white;
+    }
+
+    .tab {
+        @apply -mb-px border-b-2 border-transparent px-4 py-2.5 text-sm font-bold whitespace-nowrap text-ink-400 transition hover:text-ink-800 dark:hover:text-white;
+    }
+
+    .tab-active {
+        @apply border-brand-500 text-ink-900 dark:text-white;
     }
 
     .skeleton {
-        @apply animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800;
+        @apply animate-pulse rounded-lg bg-ink-100 dark:bg-ink-800;
     }
 
     .link {
-        @apply font-medium text-brand-600 hover:text-brand-700 hover:underline dark:text-brand-100;
+        @apply font-bold text-brand-700 decoration-brand-300 decoration-2 underline-offset-4 hover:underline dark:text-brand-300;
     }
 
     .dl-row {
@@ -184,11 +286,15 @@
     }
 
     .dl-row dt {
-        @apply text-slate-500 dark:text-slate-400;
+        @apply text-ink-400 dark:text-ink-300;
     }
 
     .dl-row dd {
-        @apply col-span-2 text-slate-900 dark:text-slate-100;
+        @apply col-span-2 font-medium text-ink-900 dark:text-ink-50;
+    }
+
+    .hex {
+        clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0% 50%);
     }
 }
 
@@ -203,7 +309,8 @@
         width: 100% !important;
     }
 
-    body {
+    body,
+    html {
         background: white !important;
     }
 

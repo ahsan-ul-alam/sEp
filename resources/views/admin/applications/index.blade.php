@@ -1,6 +1,6 @@
 <x-layouts.app :title="__('Applications')">
     <x-page-header :title="__('Applications')" :subtitle="__('Review and act on employee applications. You cannot act on your own applications.')">
-        <div class="flex rounded-xl border border-slate-200 p-0.5 dark:border-slate-700">
+        <div class="flex rounded-xl border border-ink-200 p-0.5 dark:border-ink-700">
             <a href="{{ route('applications.index', ['view' => 'pending']) }}" @class(['btn btn-sm', 'btn-primary' => request('view', 'pending') === 'pending', 'btn-ghost' => request('view', 'pending') !== 'pending'])>{{ __('Open') }}</a>
             <a href="{{ route('applications.index', ['view' => 'all']) }}" @class(['btn btn-sm', 'btn-primary' => request('view') === 'all', 'btn-ghost' => request('view') !== 'all'])>{{ __('All') }}</a>
         </div>

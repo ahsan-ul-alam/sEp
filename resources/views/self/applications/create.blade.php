@@ -6,7 +6,7 @@
             <ul class="space-y-1">
                 @foreach ($types as $type)
                     <li>
-                        <a href="{{ route('my.applications.create', ['type' => $type->id]) }}" @class(['nav-link', 'nav-link-active' => $selected?->id === $type->id])>
+                        <a href="{{ route('my.applications.create', ['type' => $type->id]) }}" @class(['menu-link', 'bg-brand-50 text-ink-900 ring-1 ring-brand-300/60 dark:bg-brand-500/10 dark:text-white' => $selected?->id === $type->id])>
                             <x-icon :name="$type->is_confidential ? 'shield' : 'document'" class="size-4" />
                             <span class="truncate">{{ $type->name }}</span>
                         </a>

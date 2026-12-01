@@ -1,6 +1,6 @@
-# Employee Attendance, HR & Payroll Management System
+# Sellbees Portal
 
-A Laravel 13 monolith for office-network-verified attendance, employee management, leave,
+**Employee Attendance, HR & Payroll.** A Laravel 13 monolith for office-network-verified attendance, employee management, leave,
 a configurable application/approval workflow, payroll with PDF payslips, notices,
 notifications, reports and audit logs. Mobile-first employee portal, responsive admin.
 

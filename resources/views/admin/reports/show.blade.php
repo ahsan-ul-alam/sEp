@@ -55,7 +55,7 @@
                     @endforeach
                 </tbody>
             </table></div>
-            <p class="border-t border-slate-100 px-5 py-3 text-xs muted dark:border-slate-800">
+            <p class="border-t border-ink-100 px-5 py-3 text-xs muted dark:border-ink-800">
                 {{ trans_choice(':count row|:count rows', $total) }}@if ($total > $rows->count()) — {{ __('showing the first :n; export for the full data set.', ['n' => $rows->count()]) }}@endif
             </p>
         @endif

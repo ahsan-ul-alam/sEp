@@ -19,7 +19,7 @@
                         <div>
                             <p class="mb-2 text-xs font-semibold muted uppercase">{{ $heading }}</p>
                             @forelse ($rows as $item)
-                                <div class="flex items-start justify-between gap-2 border-b border-slate-100 py-2 text-sm dark:border-slate-800">
+                                <div class="flex items-start justify-between gap-2 border-b border-ink-100 py-2 text-sm dark:border-ink-800">
                                     <div class="min-w-0">
                                         <p>{{ $item->name }} @if ($item->source === 'adjustment')<x-badge color="amber">{{ __('Adjustment') }}</x-badge>@endif</p>
                                         @if ($item->reason)<p class="text-xs muted">{{ $item->reason }} — {{ $item->creator?->name }}</p>@endif
@@ -44,7 +44,7 @@
                         </div>
                     @endforeach
                 </div>
-                <div class="mt-6 grid gap-3 rounded-2xl bg-slate-50 p-4 text-sm sm:grid-cols-3 dark:bg-slate-800/60">
+                <div class="mt-6 grid gap-3 rounded-2xl bg-ink-50 p-4 text-sm sm:grid-cols-3 dark:bg-ink-800/60">
                     <p>{{ __('Gross') }}<span class="block text-lg font-semibold">{{ money($payroll->gross_salary) }}</span></p>
                     <p>{{ __('Deductions') }}<span class="block text-lg font-semibold">{{ money($payroll->total_deductions) }}</span></p>
                     <p>{{ __('Net') }}<span @class(['block text-lg font-semibold', 'text-red-600' => $payroll->net_salary < 0])>{{ money($payroll->net_salary) }}</span></p>
@@ -68,7 +68,7 @@
 
         <div class="space-y-6">
             <x-card :title="__('Attendance summary')">
-                <dl class="divide-y divide-slate-100 dark:divide-slate-800">
+                <dl class="divide-y divide-ink-100 dark:divide-ink-800">
                     @foreach ([__('Working days') => $payroll->working_days, __('Present') => $payroll->present_days, __('Absent') => $payroll->absent_days, __('Paid leave') => $payroll->paid_leave_days, __('Unpaid leave') => $payroll->unpaid_leave_days, __('Holidays / off') => $payroll->holiday_days, __('Payable days') => $payroll->payable_days, __('Late count') => $payroll->late_count] as $label => $value)
                         <div class="dl-row"><dt>{{ $label }}</dt><dd>{{ format_days($value) }}</dd></div>
                     @endforeach
@@ -79,7 +79,7 @@
             <x-card :title="__('Payments')">
                 <p class="mb-3 text-sm">{{ __('Paid') }} <strong>{{ money($payroll->paid_amount) }}</strong> {{ __('of') }} {{ money($payroll->net_salary) }} · <x-status :value="$payroll->payment_status" /></p>
                 @foreach ($payroll->payments as $payment)
-                    <div class="border-b border-slate-100 py-2 text-xs last:border-0 dark:border-slate-800">
+                    <div class="border-b border-ink-100 py-2 text-xs last:border-0 dark:border-ink-800">
                         <p class="font-medium">{{ money($payment->amount) }} · {{ $payment->method->label() }} · {{ format_date($payment->paid_on) }}</p>
                         <p class="muted">{{ $payment->transaction_reference ?? '—' }} · {{ $payment->recorder?->name }}</p>
                         @if ($payment->document_path)<a class="link" href="{{ route('payroll.payments.document', $payment) }}">{{ __('Document') }}</a>@endif
