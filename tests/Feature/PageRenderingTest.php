@@ -89,5 +89,5 @@ test('the department manager overview renders scoped to their department', funct
     $this->actingAs($manager)->get(route('admin.dashboard'))->assertOk();
     $this->actingAs($manager)->get(route('employees.index'))->assertOk()
         ->assertSee('Rafiq Ahmed')->assertDontSee('Tanvir Hasan');
-    $this->actingAs($manager)->get(route('attendance.index'))->assertOk()->assertDontSee('Imran Chowdhury');
+    $this->actingAs($manager)->get(route('attendance.index'))->assertOk()->assertDontSee('Imran Kabir');
 });

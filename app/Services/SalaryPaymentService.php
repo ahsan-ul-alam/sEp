@@ -88,6 +88,8 @@ class SalaryPaymentService
             throw ValidationException::withMessages(['transaction_reference' => __('This transaction reference has already been recorded.')]);
         }
 
+        $payroll->loadMissing(['period', 'employee']);
+
         $this->notifications->toEmployee($payroll->employee, 'salary', __('Salary payment recorded'),
             __('A payment of :amount was recorded for :month.', ['amount' => money($payment->amount), 'month' => $payroll->period->label()]),
             $payroll->published_at ? route('my.payslips.show', $payroll) : null);
