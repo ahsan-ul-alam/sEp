@@ -2,8 +2,213 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-brand-50: oklch(0.97 0.02 265);
+    --color-brand-100: oklch(0.93 0.04 265);
+    --color-brand-500: oklch(0.58 0.19 265);
+    --color-brand-600: oklch(0.51 0.2 265);
+    --color-brand-700: oklch(0.45 0.19 265);
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* Data-viz roles (validated reference palette, light & dark steps). */
+:root {
+    --series-1: #257de0;
+    --chart-grid: #e2e8f0;
+}
+
+.dark {
+    --series-1: #338ced;
+    --chart-grid: #1e293b;
+}
+
+@layer base {
+    html {
+        @apply bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-brand-500;
+    }
+}
+
+@layer components {
+    .glass {
+        @apply border border-white/60 bg-white/70 backdrop-blur-xl dark:border-white/5 dark:bg-slate-900/70;
+    }
+
+    .card {
+        @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-slate-800 dark:bg-slate-900;
+    }
+
+    .card-body {
+        @apply p-5;
+    }
+
+    .card-title {
+        @apply text-sm font-semibold text-slate-900 dark:text-white;
+    }
+
+    .muted {
+        @apply text-slate-500 dark:text-slate-400;
+    }
+
+    .label {
+        @apply mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300;
+    }
+
+    .input {
+        @apply block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100;
+    }
+
+    .input-error {
+        @apply border-red-400 focus:border-red-500 focus:ring-red-500/20;
+    }
+
+    .field-error {
+        @apply mt-1 text-xs font-medium text-red-600 dark:text-red-400;
+    }
+
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .btn-primary {
+        @apply bg-brand-600 text-white shadow-sm hover:bg-brand-700 focus-visible:outline-brand-600;
+    }
+
+    .btn-secondary {
+        @apply border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800;
+    }
+
+    .btn-danger {
+        @apply bg-red-600 text-white hover:bg-red-700 focus-visible:outline-red-600;
+    }
+
+    .btn-success {
+        @apply bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:outline-emerald-600;
+    }
+
+    .btn-ghost {
+        @apply text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800;
+    }
+
+    .btn-sm {
+        @apply px-3 py-1.5 text-xs;
+    }
+
+    .badge {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset;
+    }
+
+    .badge-green {
+        @apply bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/20;
+    }
+
+    .badge-red {
+        @apply bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/20;
+    }
+
+    .badge-amber {
+        @apply bg-amber-50 text-amber-800 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/20;
+    }
+
+    .badge-blue {
+        @apply bg-blue-50 text-blue-700 ring-blue-600/20 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-500/20;
+    }
+
+    .badge-gray {
+        @apply bg-slate-100 text-slate-700 ring-slate-500/20 dark:bg-slate-500/10 dark:text-slate-300 dark:ring-slate-500/20;
+    }
+
+    .badge-purple {
+        @apply bg-violet-50 text-violet-700 ring-violet-600/20 dark:bg-violet-500/10 dark:text-violet-300 dark:ring-violet-500/20;
+    }
+
+    .badge-orange {
+        @apply bg-orange-50 text-orange-700 ring-orange-600/20 dark:bg-orange-500/10 dark:text-orange-300 dark:ring-orange-500/20;
+    }
+
+    .table-wrap {
+        @apply overflow-x-auto;
+    }
+
+    .table {
+        @apply min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-800;
+    }
+
+    .table th {
+        @apply px-4 py-3 text-left text-xs font-semibold tracking-wide whitespace-nowrap text-slate-500 uppercase dark:text-slate-400;
+    }
+
+    .table td {
+        @apply px-4 py-3 align-middle text-slate-700 dark:text-slate-300;
+    }
+
+    .table tbody tr {
+        @apply hover:bg-slate-50/70 dark:hover:bg-slate-800/40;
+    }
+
+    .table tbody {
+        @apply divide-y divide-slate-100 dark:divide-slate-800;
+    }
+
+    .nav-link {
+        @apply flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white;
+    }
+
+    .nav-link-active {
+        @apply bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-100;
+    }
+
+    .skeleton {
+        @apply animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800;
+    }
+
+    .link {
+        @apply font-medium text-brand-600 hover:text-brand-700 hover:underline dark:text-brand-100;
+    }
+
+    .dl-row {
+        @apply grid grid-cols-3 gap-4 py-2.5 text-sm;
+    }
+
+    .dl-row dt {
+        @apply text-slate-500 dark:text-slate-400;
+    }
+
+    .dl-row dd {
+        @apply col-span-2 text-slate-900 dark:text-slate-100;
+    }
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    .print-full {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+    }
+
+    body {
+        background: white !important;
+    }
+
+    .card {
+        box-shadow: none !important;
+        border-color: #e2e8f0 !important;
+    }
 }

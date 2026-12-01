@@ -1,5 +1,11 @@
 <?php
 
+use App\Models\Employee;
+use App\Models\Office;
+use App\Models\OfficeNetwork;
+use App\Models\Role;
+use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -7,44 +13,57 @@ use Tests\TestCase;
 |--------------------------------------------------------------------------
 | Test Case
 |--------------------------------------------------------------------------
-|
-| The closure you provide to your test functions is always bound to a specific PHPUnit test
-| case class. By default, that class is "PHPUnit\Framework\TestCase". Of course, you may
-| need to change it using the "pest()" function to bind different classes or traits.
-|
 */
 
 pest()->extend(TestCase::class)
- // ->use(RefreshDatabase::class)
+    ->use(RefreshDatabase::class)
     ->in('Feature');
 
 /*
 |--------------------------------------------------------------------------
-| Expectations
+| Helpers
 |--------------------------------------------------------------------------
-|
-| When you're writing tests, you often need to check that values meet certain conditions. The
-| "expect()" function gives you access to a set of "expectations" methods that you can use
-| to assert different things. Of course, you may extend the Expectation API at any time.
-|
 */
 
-expect()->extend('toBeOne', function () {
-    return $this->toBe(1);
-});
+const OFFICE_IP = '203.0.113.10';
 
-/*
-|--------------------------------------------------------------------------
-| Functions
-|--------------------------------------------------------------------------
-|
-| While Pest is very powerful out-of-the-box, you may have some testing code specific to your
-| project that you don't want to repeat in every file. Here you can also expose helpers as
-| global functions to help you to reduce the number of lines of code in your test files.
-|
-*/
-
-function something()
+/**
+ * Create an employee with a login account, assigned to an office with an authorized network.
+ *
+ * @param  array<string, mixed>  $attributes
+ */
+function employeeWithAccount(array $attributes = [], ?string $officeCidr = '203.0.113.10/32'): Employee
 {
-    // ..
+    $office = $attributes['office_id'] ?? null ? Office::query()->find($attributes['office_id']) : Office::factory()->create();
+
+    if ($officeCidr !== null && ! $office->networks()->where('cidr', $officeCidr)->exists()) {
+        OfficeNetwork::factory()->for($office)->create([
+            'cidr' => $officeCidr,
+            'ip_version' => str_contains($officeCidr, ':') ? 6 : 4,
+        ]);
+    }
+
+    return Employee::factory()->withUser()->create(array_merge(['office_id' => $office->id], $attributes))->load('user');
+}
+
+/**
+ * Create a user holding the given role slugs (no employee profile unless requested).
+ *
+ * @param  array<int, string>|string  $roles
+ */
+function userWithRoles(array|string $roles, bool $withEmployee = false, array $employeeAttributes = []): User
+{
+    $user = $withEmployee ? employeeWithAccount($employeeAttributes)->user : User::factory()->create();
+    $user->roles()->syncWithoutDetaching(Role::query()->whereIn('slug', (array) $roles)->pluck('id'));
+    $user->flushAuthorizationCache();
+
+    return $user->fresh();
+}
+
+/**
+ * Freeze time at a company-local (Asia/Dhaka) wall-clock moment.
+ */
+function travelToLocal(string $localDateTime): void
+{
+    test()->travelTo(CarbonImmutable::parse($localDateTime, 'Asia/Dhaka'));
 }

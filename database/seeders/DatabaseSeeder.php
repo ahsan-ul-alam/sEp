@@ -2,24 +2,24 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
+/**
+ * Production-safe initial configuration. Creates no users, employees, payroll or office networks.
+ * Create the first Super Admin with: php artisan app:create-super-admin
+ * Optional demo data: php artisan db:seed --class=DemoSeeder
+ */
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            RolesAndPermissionsSeeder::class,
+            SettingsSeeder::class,
+            LeaveTypeSeeder::class,
+            ApplicationTypeSeeder::class,
+            SalaryComponentSeeder::class,
+            ShiftSeeder::class,
         ]);
     }
 }
