@@ -14,16 +14,18 @@
             </x-ajax-form>
         </x-modal>
     </x-page-header>
+    <div x-data="bulkSelect('{{ route('bulk.handle', 'salary-advances') }}')" x-on:table-loaded="clear()">
+    <x-bulk.bar resource="salary-advances" />
     <div class="card">
         @if ($advances->isEmpty())
             <x-empty :title="__('No advances or loans')" icon="banknotes" />
         @else
             <div class="table-wrap"><table class="table">
-                <thead><tr><th>{{ __('Employee') }}</th><th>{{ __('Type') }}</th><th>{{ __('Amount') }}</th><th>{{ __('Installment') }}</th><th>{{ __('Recovered') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
+                <thead><tr><th class="w-8"><x-bulk.all /></th><th>{{ __('Employee') }}</th><th>{{ __('Type') }}</th><th>{{ __('Amount') }}</th><th>{{ __('Installment') }}</th><th>{{ __('Recovered') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
                 <tbody>
                     @foreach ($advances as $advance)
                         <tr>
-                            <td>{{ $advance->employee->full_name }}<span class="block text-xs muted">{{ __('From :p', ['p' => $advance->recovery_start_period]) }} @if ($advance->disbursed_on) · {{ __('Disbursed :d', ['d' => format_date($advance->disbursed_on)]) }}@endif</span></td>
+                            <td><x-bulk.check :id="$advance->id" /></td><td>{{ $advance->employee->full_name }}<span class="block text-xs muted">{{ __('From :p', ['p' => $advance->recovery_start_period]) }} @if ($advance->disbursed_on) · {{ __('Disbursed :d', ['d' => format_date($advance->disbursed_on)]) }}@endif</span></td>
                             <td>{{ $advance->type === 'loan' ? __('Loan') : __('Advance') }}</td>
                             <td class="tabular-nums">{{ money($advance->amount) }}</td>
                             <td class="tabular-nums">{{ money($advance->installment_amount) }}</td>
@@ -50,5 +52,6 @@
             </table></div>
             {{ $advances->links() }}
         @endif
+    </div>
     </div>
 </x-layouts.app>

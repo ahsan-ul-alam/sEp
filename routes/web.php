@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ApplicationController as AdminApplicationControll
 use App\Http\Controllers\Admin\ApplicationTypeController;
 use App\Http\Controllers\Admin\AttendanceController as AdminAttendanceController;
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\BulkActionController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\DesignationController;
@@ -65,6 +66,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('notifications/count', [NotificationController::class, 'count'])->name('notifications.count');
     Route::get('notifications/recent', [NotificationController::class, 'recent'])->name('notifications.recent');
     Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('notifications/bulk', [NotificationController::class, 'bulk'])->name('notifications.bulk');
     Route::post('notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
 
     Route::get('notices', [NoticeFeedController::class, 'index'])->name('notices.feed');
@@ -110,6 +112,9 @@ Route::middleware('auth')->group(function (): void {
     */
     Route::prefix('admin')->group(function (): void {
         Route::get('/', [AdminDashboardController::class, 'index'])->middleware('can:dashboard.admin')->name('admin.dashboard');
+
+        // Bulk actions for every list; per-resource/per-action permissions are enforced in the controller.
+        Route::post('bulk/{resource}', BulkActionController::class)->middleware('throttle:ajax')->name('bulk.handle');
 
         Route::middleware('can:employees.view')->group(function (): void {
             Route::get('employees', [EmployeeController::class, 'index'])->name('employees.index');

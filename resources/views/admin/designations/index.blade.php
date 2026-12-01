@@ -10,16 +10,18 @@
         </x-modal>
     </x-page-header>
 
+    <div x-data="bulkSelect('{{ route('bulk.handle', 'designations') }}')" x-on:table-loaded="clear()">
+    <x-bulk.bar resource="designations" />
     <div class="card">
         @if ($designations->isEmpty())
             <x-empty :title="__('No designations yet')" icon="briefcase" />
         @else
             <div class="table-wrap"><table class="table">
-                <thead><tr><th>{{ __('Designation') }}</th><th>{{ __('Department') }}</th><th>{{ __('Grade') }}</th><th>{{ __('Employees') }}</th><th></th></tr></thead>
+                <thead><tr><th class="w-8"><x-bulk.all /></th><th>{{ __('Designation') }}</th><th>{{ __('Department') }}</th><th>{{ __('Grade') }}</th><th>{{ __('Employees') }}</th><th></th></tr></thead>
                 <tbody>
                     @foreach ($designations as $designation)
                         <tr>
-                            <td class="font-medium">{{ $designation->name }} @unless ($designation->is_active)<x-badge>{{ __('Inactive') }}</x-badge>@endunless</td>
+                            <td><x-bulk.check :id="$designation->id" /></td><td class="font-medium">{{ $designation->name }} @unless ($designation->is_active)<x-badge>{{ __('Inactive') }}</x-badge>@endunless</td>
                             <td>{{ $designation->department?->name ?? __('Any') }}</td>
                             <td>{{ $designation->grade ?? '—' }}</td>
                             <td>{{ $designation->employees_count }}</td>
@@ -38,5 +40,6 @@
                 </tbody>
             </table></div>
         @endif
+    </div>
     </div>
 </x-layouts.app>

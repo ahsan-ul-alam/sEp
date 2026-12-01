@@ -7,6 +7,8 @@
     </x-page-header>
     @include('admin.leave._nav')
 
+    <div x-data="bulkSelect('{{ route('bulk.handle', 'leave-balances') }}')" x-on:table-loaded="clear()">
+    <x-bulk.bar resource="leave-balances" />
     <div x-data="ajaxTable">
         <form action="{{ route('leave.balances.index') }}" method="GET" class="card card-body mb-4 grid gap-3 sm:grid-cols-4" x-on:submit.prevent="filter($event)" x-on:change="filter($event)">
             <input type="number" name="year" value="{{ $year }}" class="input" aria-label="{{ __('Year') }}" min="2000" max="2100">
@@ -29,11 +31,11 @@
                         <x-empty :title="__('No balances for this year')" :message="__('Run the yearly allocation to create balances.')" icon="calendar" />
                     @else
                         <div class="table-wrap"><table class="table">
-                            <thead><tr><th>{{ __('Employee') }}</th><th>{{ __('Type') }}</th><th>{{ __('Entitled') }}</th><th>{{ __('Carried') }}</th><th>{{ __('Adjusted') }}</th><th>{{ __('Used') }}</th><th>{{ __('Available') }}</th><th></th></tr></thead>
+                            <thead><tr><th class="w-8"><x-bulk.all /></th><th>{{ __('Employee') }}</th><th>{{ __('Type') }}</th><th>{{ __('Entitled') }}</th><th>{{ __('Carried') }}</th><th>{{ __('Adjusted') }}</th><th>{{ __('Used') }}</th><th>{{ __('Available') }}</th><th></th></tr></thead>
                             <tbody>
                                 @foreach ($balances as $balance)
                                     <tr>
-                                        <td>{{ $balance->employee->full_name }}<span class="block text-xs muted">{{ $balance->employee->employee_code }}</span></td>
+                                        <td><x-bulk.check :id="$balance->id" /></td><td>{{ $balance->employee->full_name }}<span class="block text-xs muted">{{ $balance->employee->employee_code }}</span></td>
                                         <td>{{ $balance->leaveType->name }}</td>
                                         <td>{{ format_days($balance->entitled) }}</td>
                                         <td>{{ format_days($balance->carried_forward) }}</td>
@@ -68,5 +70,6 @@
                 @endfragment
             </div>
         </div>
+    </div>
     </div>
 </x-layouts.app>

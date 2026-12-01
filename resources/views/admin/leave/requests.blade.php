@@ -4,6 +4,8 @@
     </x-page-header>
     @include('admin.leave._nav')
 
+    <div x-data="bulkSelect('{{ route('bulk.handle', 'leave-requests') }}')" x-on:table-loaded="clear()">
+    <x-bulk.bar resource="leave-requests" />
     <div x-data="ajaxTable">
         <form action="{{ route('leave.requests.index') }}" method="GET" class="card card-body mb-4 grid gap-3 sm:grid-cols-3" x-on:submit.prevent="filter($event)" x-on:change="filter($event)">
             <div>
@@ -36,11 +38,11 @@
                         <x-empty :title="__('No leave requests')" icon="calendar" />
                     @else
                         <div class="table-wrap"><table class="table">
-                            <thead><tr><th>{{ __('Employee') }}</th><th>{{ __('Type') }}</th><th>{{ __('Dates') }}</th><th>{{ __('Days') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
+                            <thead><tr><th class="w-8"><x-bulk.all /></th><th>{{ __('Employee') }}</th><th>{{ __('Type') }}</th><th>{{ __('Dates') }}</th><th>{{ __('Days') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
                             <tbody>
                                 @foreach ($requests as $leaveRequest)
                                     <tr>
-                                        <td>{{ $leaveRequest->employee->full_name }}<span class="block text-xs muted">{{ $leaveRequest->employee->department?->name }}</span></td>
+                                        <td><x-bulk.check :id="$leaveRequest->id" /></td><td>{{ $leaveRequest->employee->full_name }}<span class="block text-xs muted">{{ $leaveRequest->employee->department?->name }}</span></td>
                                         <td>{{ $leaveRequest->leaveType->name }}</td>
                                         <td class="whitespace-nowrap">{{ format_date($leaveRequest->start_date) }} – {{ format_date($leaveRequest->end_date) }}</td>
                                         <td>{{ format_days($leaveRequest->days) }}</td>
@@ -75,5 +77,6 @@
                 @endfragment
             </div>
         </div>
+    </div>
     </div>
 </x-layouts.app>

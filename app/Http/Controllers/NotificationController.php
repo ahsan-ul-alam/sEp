@@ -52,6 +52,23 @@ class NotificationController extends Controller
         return $this->respond($request, __('Notification marked as read.'));
     }
 
+    /**
+     * Mark read or delete several of the user's own notifications.
+     */
+    public function bulk(Request $request): JsonResponse|RedirectResponse
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:500'],
+            'ids.*' => ['string', 'max:64'],
+            'action' => ['required', 'in:mark_read,delete'],
+        ]);
+
+        $query = $request->user()->notifications()->whereIn('id', $data['ids']);
+        $count = $data['action'] === 'delete' ? $query->delete() : $query->update(['read_at' => now()]);
+
+        return $this->respond($request, __(':done processed, :skipped skipped.', ['done' => $count, 'skipped' => count($data['ids']) - $count]), null, ['done' => $count, 'skipped' => []]);
+    }
+
     public function readAll(Request $request): JsonResponse|RedirectResponse
     {
         $request->user()->unreadNotifications()->update(['read_at' => now()]);

@@ -70,6 +70,8 @@
         @if ($period->rules_snapshot) · {{ __('proration: :m', ['m' => \Illuminate\Support\Str::headline($period->rules_snapshot['proration_method'] ?? '')]) }}@endif
     </p>
 
+    <div x-data="bulkSelect('{{ route('bulk.handle', 'payrolls') }}')" x-on:table-loaded="clear()">
+    <x-bulk.bar resource="payrolls" />
     <div x-data="ajaxTable">
         <form action="{{ route('payroll.show', $period) }}" method="GET" class="card card-body mb-4 grid gap-3 sm:grid-cols-3" x-on:submit.prevent="filter($event)" x-on:change="filter($event)">
             <input type="search" name="search" value="{{ request('search') }}" placeholder="{{ __('Search employee') }}" class="input" aria-label="{{ __('Search') }}" x-on:input="debounced($event)" x-on:change.stop>
@@ -90,11 +92,11 @@
                         <x-empty :title="__('No payroll records')" :message="__('Run the calculation to generate payroll.')" icon="banknotes" />
                     @else
                         <div class="table-wrap"><table class="table">
-                            <thead><tr><th>{{ __('Employee') }}</th><th class="hidden md:table-cell">{{ __('Days (P/A/UL)') }}</th><th class="text-right">{{ __('Gross') }}</th><th class="text-right">{{ __('Deductions') }}</th><th class="text-right">{{ __('Net') }}</th><th>{{ __('Payment') }}</th></tr></thead>
+                            <thead><tr><th class="w-8"><x-bulk.all /></th><th>{{ __('Employee') }}</th><th class="hidden md:table-cell">{{ __('Days (P/A/UL)') }}</th><th class="text-right">{{ __('Gross') }}</th><th class="text-right">{{ __('Deductions') }}</th><th class="text-right">{{ __('Net') }}</th><th>{{ __('Payment') }}</th></tr></thead>
                             <tbody>
                                 @foreach ($payrolls as $p)
                                     <tr>
-                                        <td><a class="link" href="{{ route('payroll.payroll', [$period, $p]) }}">{{ $p->employee->full_name }}</a><span class="block text-xs muted">{{ $p->employee->employee_code }} · {{ $p->employee->department?->name }}</span></td>
+                                        <td><x-bulk.check :id="$p->id" /></td><td><a class="link" href="{{ route('payroll.payroll', [$period, $p]) }}">{{ $p->employee->full_name }}</a><span class="block text-xs muted">{{ $p->employee->employee_code }} · {{ $p->employee->department?->name }}</span></td>
                                         <td class="hidden text-xs md:table-cell">{{ format_days($p->present_days) }} / {{ format_days($p->absent_days) }} / {{ format_days($p->unpaid_leave_days) }}</td>
                                         <td class="text-right tabular-nums">{{ money($p->gross_salary) }}</td>
                                         <td class="text-right tabular-nums">{{ money($p->total_deductions) }}</td>
@@ -109,5 +111,6 @@
                 @endfragment
             </div>
         </div>
+    </div>
     </div>
 </x-layouts.app>

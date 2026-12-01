@@ -7,13 +7,15 @@
             {{ $form(new \App\Models\SalaryComponent(['is_recurring' => true, 'is_prorated' => true, 'is_active' => true]), route('salary-components.store'), 'POST') }}
         </x-modal>
     </x-page-header>
+    <div x-data="bulkSelect('{{ route('bulk.handle', 'salary-components') }}')" x-on:table-loaded="clear()">
+    <x-bulk.bar resource="salary-components" />
     <div class="card">
         <div class="table-wrap"><table class="table">
-            <thead><tr><th>{{ __('Component') }}</th><th>{{ __('Type') }}</th><th>{{ __('Calculation') }}</th><th>{{ __('Behaviour') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
+            <thead><tr><th class="w-8"><x-bulk.all /></th><th>{{ __('Component') }}</th><th>{{ __('Type') }}</th><th>{{ __('Calculation') }}</th><th>{{ __('Behaviour') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
             <tbody>
                 @foreach ($components as $salaryComponent)
                     <tr>
-                        <td><span class="font-medium">{{ $salaryComponent->name }}</span><span class="block font-mono text-xs muted">{{ $salaryComponent->code }}</span></td>
+                        <td><x-bulk.check :id="$salaryComponent->id" /></td><td><span class="font-medium">{{ $salaryComponent->name }}</span><span class="block font-mono text-xs muted">{{ $salaryComponent->code }}</span></td>
                         <td><x-badge :color="$salaryComponent->type->value === 'earning' ? 'green' : 'red'">{{ $salaryComponent->type->label() }}</x-badge></td>
                         <td>{{ $salaryComponent->calculation_type->label() }}</td>
                         <td class="space-x-1 text-xs">
@@ -30,5 +32,6 @@
                 @endforeach
             </tbody>
         </table></div>
+    </div>
     </div>
 </x-layouts.app>

@@ -16,16 +16,18 @@
         </x-modal>
     </x-page-header>
 
+    <div x-data="bulkSelect('{{ route('bulk.handle', 'holidays') }}')" x-on:table-loaded="clear()">
+    <x-bulk.bar resource="holidays" />
     <div class="card">
         @if ($holidays->isEmpty())
             <x-empty :title="__('No holidays for :year', ['year' => $year])" icon="calendar" />
         @else
             <div class="table-wrap"><table class="table">
-                <thead><tr><th>{{ __('Holiday') }}</th><th>{{ __('Dates') }}</th><th>{{ __('Type') }}</th><th>{{ __('Applies to') }}</th><th></th></tr></thead>
+                <thead><tr><th class="w-8"><x-bulk.all /></th><th>{{ __('Holiday') }}</th><th>{{ __('Dates') }}</th><th>{{ __('Type') }}</th><th>{{ __('Applies to') }}</th><th></th></tr></thead>
                 <tbody>
                     @foreach ($holidays as $holiday)
                         <tr>
-                            <td><span class="font-medium">{{ $holiday->name }}</span>@if ($holiday->description)<span class="block text-xs muted">{{ $holiday->description }}</span>@endif</td>
+                            <td><x-bulk.check :id="$holiday->id" /></td><td><span class="font-medium">{{ $holiday->name }}</span>@if ($holiday->description)<span class="block text-xs muted">{{ $holiday->description }}</span>@endif</td>
                             <td class="whitespace-nowrap">{{ format_date($holiday->start_date) }}@if ($holiday->durationDays() > 1) – {{ format_date($holiday->end_date) }} <span class="text-xs muted">({{ $holiday->durationDays() }}d)</span>@endif</td>
                             <td><x-status :value="$holiday->type" /></td>
                             <td>{{ $holiday->office?->name ?? __('All offices') }}</td>
@@ -42,5 +44,6 @@
                 </tbody>
             </table></div>
         @endif
+    </div>
     </div>
 </x-layouts.app>

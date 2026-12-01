@@ -202,6 +202,7 @@ document.addEventListener('alpine:init', () => {
                 }
 
                 this.$el.querySelector('[data-table]').innerHTML = await response.text();
+                this.$dispatch('table-loaded');
 
                 if (push) {
                     history.pushState({}, '', url);
@@ -210,6 +211,75 @@ document.addEventListener('alpine:init', () => {
                 Alpine.store('toasts').push('Unable to load data. Please try again.', 'error');
             } finally {
                 this.loading = false;
+            }
+        },
+    }));
+
+    /**
+     * Bulk selection + action bar. Rows carry <input data-bulk-id value="ID" x-model="selected">.
+     */
+    Alpine.data('bulkSelect', (url) => ({
+        selected: [],
+        action: '',
+        busy: false,
+        skipped: [],
+        visibleIds() {
+            return [...this.$root.querySelectorAll('[data-bulk-id]')].map((el) => String(el.value));
+        },
+        allChecked() {
+            const ids = this.visibleIds();
+            return ids.length > 0 && ids.every((id) => this.selected.includes(id));
+        },
+        toggleAll(event) {
+            const ids = this.visibleIds();
+            this.selected = event.target.checked
+                ? [...new Set([...this.selected, ...ids])]
+                : this.selected.filter((id) => !ids.includes(id));
+        },
+        clear() {
+            this.selected = [];
+            this.action = '';
+            this.skipped = [];
+        },
+        async apply() {
+            if (this.busy || !this.action || this.selected.length === 0) {
+                return;
+            }
+
+            const option = this.$refs.actionSelect.selectedOptions[0];
+            const values = {};
+
+            for (const input of this.$root.querySelectorAll(`[data-bulk-input="${this.action}"]`)) {
+                if (input.required && input.value === '') {
+                    input.focus();
+                    Alpine.store('toasts').push(`${input.dataset.label} is required.`, 'error');
+                    return;
+                }
+                values[input.name] = input.value;
+            }
+
+            const question = option.dataset.confirm || `Apply "${option.textContent.trim()}" to ${this.selected.length} selected item(s)?`;
+            const confirmed = await Alpine.store('confirm').ask(question, { title: 'Bulk action', danger: option.dataset.danger === 'true' });
+
+            if (!confirmed) {
+                return;
+            }
+
+            this.busy = true;
+            const { ok, data } = await window.http(url, { method: 'POST', body: { ids: this.selected, action: this.action, values } });
+            this.busy = false;
+
+            if (!ok) {
+                const first = data.errors ? Object.values(data.errors)[0]?.[0] : null;
+                Alpine.store('toasts').push(first || data.message || 'Bulk action failed.', 'error');
+                return;
+            }
+
+            Alpine.store('toasts').push(data.message, data.done > 0 ? 'success' : 'error');
+            this.skipped = data.skipped || [];
+
+            if (data.done > 0 && this.skipped.length === 0) {
+                setTimeout(() => window.location.reload(), 700);
             }
         },
     }));

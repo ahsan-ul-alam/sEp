@@ -20,6 +20,19 @@ class ApplicationType extends Model
     /** @use HasFactory<ApplicationTypeFactory> */
     use Auditable, HasFactory;
 
+    /**
+     * Mirrors the database defaults so unsaved instances behave consistently.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'requires_attachment' => false,
+        'requires_manager_approval' => false,
+        'is_confidential' => false,
+        'is_system' => false,
+        'is_active' => true,
+    ];
+
     protected function casts(): array
     {
         return [

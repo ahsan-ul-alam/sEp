@@ -9,15 +9,18 @@
 
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="space-y-6 lg:col-span-2">
+            <div x-data="bulkSelect('{{ route('bulk.handle', 'office-networks') }}')">
+            <x-bulk.bar resource="office-networks" />
             <x-card :title="__('Authorized networks')" :subtitle="__('Single IPs or CIDR ranges (IPv4 and IPv6). Attendance fails closed when no active network matches.')" :padding="false">
                 @if ($office->networks->isEmpty())
                     <x-empty :title="__('No authorized networks')" :message="__('Attendance is blocked for this office until a network is added.')" icon="wifi" />
                 @else
                     <div class="table-wrap"><table class="table">
-                        <thead><tr><th>{{ __('Name') }}</th><th>{{ __('IP / range') }}</th><th>{{ __('Status') }}</th><th class="hidden md:table-cell">{{ __('Last updated') }}</th><th></th></tr></thead>
+                        <thead><tr><th class="w-8"><x-bulk.all /></th><th>{{ __('Name') }}</th><th>{{ __('IP / range') }}</th><th>{{ __('Status') }}</th><th class="hidden md:table-cell">{{ __('Last updated') }}</th><th></th></tr></thead>
                         <tbody>
                             @foreach ($office->networks as $network)
                                 <tr>
+                                    <td><x-bulk.check :id="$network->id" :label="$network->name" /></td>
                                     <td class="font-medium">{{ $network->name }}</td>
                                     <td class="font-mono text-xs">{{ $network->cidr }} <x-badge>IPv{{ $network->ip_version }}</x-badge></td>
                                     <td>@if ($network->is_active)<x-badge color="green">{{ __('Active') }}</x-badge>@else<x-badge>{{ __('Inactive') }}</x-badge>@endif</td>
@@ -43,6 +46,7 @@
                     </table></div>
                 @endif
             </x-card>
+            </div>
 
             @can('office_networks.manage')
                 <x-card :title="__('Add authorized network')">

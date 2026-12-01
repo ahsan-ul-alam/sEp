@@ -8,13 +8,15 @@
         </select>
         <button type="submit" class="btn btn-secondary">{{ __('Filter') }}</button>
     </form>
+    <div x-data="bulkSelect('{{ route('bulk.handle', 'users') }}')" x-on:table-loaded="clear()">
+    <x-bulk.bar resource="users" />
     <div class="card">
         <div class="table-wrap"><table class="table">
-            <thead><tr><th>{{ __('User') }}</th><th>{{ __('Roles') }}</th><th>{{ __('Employee') }}</th><th>{{ __('Status') }}</th><th class="hidden md:table-cell">{{ __('Last login') }}</th><th></th></tr></thead>
+            <thead><tr><th class="w-8"><x-bulk.all /></th><th>{{ __('User') }}</th><th>{{ __('Roles') }}</th><th>{{ __('Employee') }}</th><th>{{ __('Status') }}</th><th class="hidden md:table-cell">{{ __('Last login') }}</th><th></th></tr></thead>
             <tbody>
                 @foreach ($users as $user)
                     <tr>
-                        <td><span class="font-medium">{{ $user->name }}</span><span class="block text-xs muted">{{ $user->email }}</span></td>
+                        <td><x-bulk.check :id="$user->id" /></td><td><span class="font-medium">{{ $user->name }}</span><span class="block text-xs muted">{{ $user->email }}</span></td>
                         <td class="text-xs">{{ $user->roles->pluck('name')->implode(', ') ?: '—' }}</td>
                         <td>{{ $user->employee?->employee_code ?? '—' }}</td>
                         <td>@if ($user->is_active)<x-badge color="green">{{ __('Active') }}</x-badge>@else<x-badge color="red">{{ __('Inactive') }}</x-badge>@endif @if ($user->must_change_password)<x-badge color="amber">{{ __('Temp password') }}</x-badge>@endif</td>
@@ -25,5 +27,6 @@
             </tbody>
         </table></div>
         {{ $users->links() }}
+    </div>
     </div>
 </x-layouts.app>

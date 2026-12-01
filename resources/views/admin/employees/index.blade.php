@@ -5,6 +5,8 @@
         @endcan
     </x-page-header>
 
+    <div x-data="bulkSelect('{{ route('bulk.handle', 'employees') }}')" x-on:table-loaded="clear()">
+    <x-bulk.bar resource="employees" />
     <div x-data="ajaxTable">
         <form action="{{ route('employees.index') }}" method="GET" class="card card-body mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6" x-on:submit.prevent="filter($event)" x-on:change="filter($event)">
             <div class="relative lg:col-span-2">
@@ -34,10 +36,11 @@
                     @else
                         <div class="table-wrap">
                             <table class="table">
-                                <thead><tr><th>{{ __('Employee') }}</th><th class="hidden md:table-cell">{{ __('Department') }}</th><th class="hidden lg:table-cell">{{ __('Office') }}</th><th class="hidden sm:table-cell">{{ __('Type') }}</th><th>{{ __('Status') }}</th></tr></thead>
+                                <thead><tr><th class="w-8"><x-bulk.all /></th><th>{{ __('Employee') }}</th><th class="hidden md:table-cell">{{ __('Department') }}</th><th class="hidden lg:table-cell">{{ __('Office') }}</th><th class="hidden sm:table-cell">{{ __('Type') }}</th><th>{{ __('Status') }}</th></tr></thead>
                                 <tbody>
                                     @foreach ($employees as $employee)
                                         <tr>
+                                            <td><x-bulk.check :id="$employee->id" :label="$employee->full_name" /></td>
                                             <td>
                                                 <a href="{{ route('employees.show', $employee) }}" class="flex items-center gap-3">
                                                     @if ($employee->photo_path)
@@ -62,5 +65,6 @@
                 @endfragment
             </div>
         </div>
+    </div>
     </div>
 </x-layouts.app>

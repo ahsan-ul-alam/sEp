@@ -6,6 +6,8 @@
         </div>
     </x-page-header>
 
+    <div x-data="bulkSelect('{{ route('bulk.handle', 'applications') }}')" x-on:table-loaded="clear()">
+    <x-bulk.bar resource="applications" />
     <div x-data="ajaxTable">
         <form action="{{ route('applications.index') }}" method="GET" class="card card-body mb-4 grid gap-3 sm:grid-cols-3" x-on:submit.prevent="filter($event)" x-on:change="filter($event)">
             <input type="hidden" name="view" value="{{ request('view', 'pending') }}">
@@ -37,12 +39,12 @@
                         <x-empty :title="__('No applications')" :message="__('Nothing needs your attention right now.')" icon="inbox" />
                     @else
                         <div class="table-wrap"><table class="table">
-                            <thead><tr><th>{{ __('Tracking #') }}</th><th>{{ __('Employee') }}</th><th class="hidden md:table-cell">{{ __('Type') }}</th><th>{{ __('Status') }}</th><th class="hidden lg:table-cell">{{ __('Current step') }}</th><th class="hidden sm:table-cell">{{ __('Submitted') }}</th></tr></thead>
+                            <thead><tr><th class="w-8"><x-bulk.all /></th><th>{{ __('Tracking #') }}</th><th>{{ __('Employee') }}</th><th class="hidden md:table-cell">{{ __('Type') }}</th><th>{{ __('Status') }}</th><th class="hidden lg:table-cell">{{ __('Current step') }}</th><th class="hidden sm:table-cell">{{ __('Submitted') }}</th></tr></thead>
                             <tbody>
                                 @foreach ($applications as $application)
                                     @php $pending = $application->pendingApproval(); @endphp
                                     <tr>
-                                        <td class="whitespace-nowrap">
+                                        <td><x-bulk.check :id="$application->id" /></td><td class="whitespace-nowrap">
                                             <a class="link" href="{{ route('applications.show', $application) }}">{{ $application->tracking_number }}</a>
                                             @if (in_array($application->id, $actionable, true))<x-badge color="amber">{{ __('Your action') }}</x-badge>@endif
                                             @if ($application->is_confidential)<x-badge color="red">{{ __('Confidential') }}</x-badge>@endif
@@ -61,5 +63,6 @@
                 @endfragment
             </div>
         </div>
+    </div>
     </div>
 </x-layouts.app>

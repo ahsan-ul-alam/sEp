@@ -7,13 +7,15 @@
             {{ $form(new \App\Models\LeaveType(['is_paid' => true, 'allow_half_day' => true, 'requires_manager_approval' => true, 'is_active' => true]), route('leave-types.store'), 'POST') }}
         </x-modal>
     </x-page-header>
+    <div x-data="bulkSelect('{{ route('bulk.handle', 'leave-types') }}')" x-on:table-loaded="clear()">
+    <x-bulk.bar resource="leave-types" />
     <div class="card">
         <div class="table-wrap"><table class="table">
-            <thead><tr><th>{{ __('Leave type') }}</th><th>{{ __('Entitlement') }}</th><th>{{ __('Policy') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
+            <thead><tr><th class="w-8"><x-bulk.all /></th><th>{{ __('Leave type') }}</th><th>{{ __('Entitlement') }}</th><th>{{ __('Policy') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
             <tbody>
                 @foreach ($types as $leaveType)
                     <tr>
-                        <td><span class="font-medium">{{ $leaveType->name }}</span><span class="block text-xs muted">{{ $leaveType->code }}</span></td>
+                        <td><x-bulk.check :id="$leaveType->id" /></td><td><span class="font-medium">{{ $leaveType->name }}</span><span class="block text-xs muted">{{ $leaveType->code }}</span></td>
                         <td>{{ format_days($leaveType->annual_entitlement) }} {{ __('days/yr') }}</td>
                         <td class="space-x-1 text-xs">
                             <x-badge :color="$leaveType->is_paid ? 'green' : 'gray'">{{ $leaveType->is_paid ? __('Paid') : __('Unpaid') }}</x-badge>
@@ -32,5 +34,6 @@
                 @endforeach
             </tbody>
         </table></div>
+    </div>
     </div>
 </x-layouts.app>

@@ -15,16 +15,18 @@
             </x-modal>
         @endcan
     </x-page-header>
+    <div x-data="bulkSelect('{{ route('bulk.handle', 'attendance-exceptions') }}')" x-on:table-loaded="clear()">
+    <x-bulk.bar resource="attendance-exceptions" />
     <div class="card">
         @if ($exceptions->isEmpty())
             <x-empty :title="__('No exceptions')" icon="wifi" />
         @else
             <div class="table-wrap"><table class="table">
-                <thead><tr><th>{{ __('Employee') }}</th><th>{{ __('Type') }}</th><th>{{ __('Dates') }}</th><th>{{ __('Approved by') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
+                <thead><tr><th class="w-8"><x-bulk.all /></th><th>{{ __('Employee') }}</th><th>{{ __('Type') }}</th><th>{{ __('Dates') }}</th><th>{{ __('Approved by') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
                 <tbody>
                     @foreach ($exceptions as $exception)
                         <tr>
-                            <td>{{ $exception->employee->full_name }}<span class="block text-xs muted">{{ $exception->application?->tracking_number }}</span></td>
+                            <td><x-bulk.check :id="$exception->id" /></td><td>{{ $exception->employee->full_name }}<span class="block text-xs muted">{{ $exception->application?->tracking_number }}</span></td>
                             <td>{{ $exception->type === 'remote_work' ? __('Remote work') : __('Outside duty') }}</td>
                             <td class="whitespace-nowrap">{{ format_date($exception->start_date) }} – {{ format_date($exception->end_date) }}</td>
                             <td>{{ $exception->approver?->name ?? '—' }}</td>
@@ -44,5 +46,6 @@
             </table></div>
             {{ $exceptions->links() }}
         @endif
+    </div>
     </div>
 </x-layouts.app>
